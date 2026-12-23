@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽毛球课堂</title>
+<style>
+:root{--bg:#000;--side:#0c0c0b;--card:#141414;--fg:#ecebe6;--muted:#a3a199;--line:#3a3932;--court:#fb923c;--hi:#fb923c;--onacc:#1a0d03;--soft:color-mix(in srgb,var(--court) 16%,transparent);--hov:color-mix(in srgb,var(--fg) 7%,transparent);color-scheme:dark}
+:root[data-mode=light]{--bg:#fff;--side:#f6f5f1;--card:#fff;--fg:#1c1c1a;--muted:#5a5850;--line:#d6d4cc;--court:#c2410c;--hi:#c2410c;--onacc:#fff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:1160px;margin:auto;padding:24px;display:grid;grid-template-columns:216px minmax(0,1fr);gap:28px;align-items:start}
+header{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--deep);color:#fff;border-radius:18px;padding:18px 12px}
+h1{margin:0 0 14px;padding:0 8px 12px;font-size:1.45rem;letter-spacing:.08em;border-bottom:3px solid var(--hi)}
+h2{font-size:1.15rem;margin:22px 0 10px;line-height:1.4}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--court)}
+button[aria-pressed="true"]{background:var(--court);border-color:var(--court);color:#fff}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+header nav{display:flex;flex-direction:column;gap:4px}
+header nav button{text-align:left;background:none;border-color:transparent;color:#fff}
+header nav>button{font-weight:700}
+header nav button[aria-pressed="true"]{background:var(--hi);color:#10261e}
+#tree{margin:0 0 4px 12px;padding-left:8px;border-left:2px solid #ffffff40;font-size:.93rem}
+#tree summary{cursor:pointer;opacity:.7;padding:4px 6px}
+#tree button{display:block;width:100%;padding:3px 10px}
+summary{cursor:pointer;font-weight:600}
+ul{margin:8px 0;padding-left:1.2em}li{margin:4px 0}li::marker{color:var(--court)}
+svg{width:100%;display:block;margin:12px 0;border-radius:14px}
+.solo{max-width:720px;margin:auto}
+#cap{margin:0 0 4px;color:var(--muted);text-align:center}
+#info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px 12px;margin-top:14px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.rules{columns:2;column-gap:20px}
+.rules section{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 18px 12px;margin-bottom:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.score{display:flex;gap:6px;background:#0c0c0b;padding:6px;border-radius:18px;margin:12px 0}
+.score button{flex:1;font-size:clamp(3.5rem,11vw,6.5rem);font-weight:800;line-height:1.1;padding:18px 8px;background:var(--deep);border:0;border-bottom:6px solid transparent;color:#fff;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.score button.srv{border-bottom-color:var(--hi);color:var(--hi)}
+.score small{display:block;font-size:.95rem;font-weight:400;color:#fff}
+.tip{background:var(--hi);color:#10261e;border-radius:10px;padding:8px 14px;font-weight:700}
+#page>h2,#page>.opt,#fb,#page>button,#page>p,.bar{max-width:560px;margin-left:auto;margin-right:auto}
+#page>button{display:block}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--court)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;margin-bottom:8px;padding:12px 16px}
+.opt:disabled{cursor:default}
+.ok{border:2px solid var(--court);background:var(--soft);font-weight:700}
+.no{border:2px solid #c2492f;text-decoration:line-through;opacity:.7}
+.laws{max-width:780px;margin:auto;overflow-wrap:break-word;background:var(--card);border-radius:14px;padding:20px 28px}
+.laws h1{border-bottom:4px solid var(--court);padding:0 0 8px;letter-spacing:0}.laws h2{margin:32px 0 8px;scroll-margin-top:12px}
+.laws .c{display:grid;grid-template-columns:3.6em 1fr;gap:8px;margin:8px 0}.laws .c p{margin:0}.laws .c b{font-weight:400;color:var(--muted)}.laws .c p+p{margin-top:2px}
+.laws .l2{margin-left:3.6em}.laws .l3{margin-left:7.2em;grid-template-columns:4.6em 1fr}.laws td{border:0;padding-right:14px}
+.laws figure{margin:20px 0;background:#fff;text-align:center;border-radius:8px}.laws img{max-width:100%}.laws details a{display:block;color:inherit;padding:3px 0}
+.laws td .en,.laws td .zh{display:block}.laws.m-zh .en,.laws.m-en .zh{display:none}#sw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:12px;gap:14px}header{position:static;max-height:none;padding:14px 10px}
+.cols{grid-template-columns:1fr}.rules{columns:1}.laws{padding:14px}.laws .l2,.laws .l3{margin-left:1em}}
+@media(min-width:801px){
+body{font-size:15px;line-height:1.55}
+main{max-width:1400px;padding:10px 14px;gap:16px;grid-template-columns:176px minmax(0,1fr)}
+header{top:8px;max-height:calc(100vh - 16px);padding:10px 8px;border-radius:14px}
+h1{font-size:1.2rem;margin-bottom:6px;padding-bottom:6px}
+h2{font-size:1.02rem;margin:8px 0 4px}
+ul{margin:4px 0}li{margin:1px 0}
+button{padding:4px 12px}
+header nav{gap:2px}header nav button{padding:4px 10px}
+#tree{margin:0 0 0 8px;padding-left:6px;line-height:1.4}#tree summary{padding:1px 6px}#tree button{padding:2px 8px}
+.solo{max-width:none;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.solo .row{margin:0 0 6px}.solo svg{margin:0 0 6px}
+#info{margin:0;padding:2px 14px 8px}#info svg{max-height:220px!important}
+.rules{columns:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;line-height:1.45}
+.rules section{margin:0;padding:0 14px 6px}.rules svg{max-height:84px!important;margin:4px 0}.rules p{margin:4px 0}
+.rules td,.rules th{padding:1px 4px}
+.score{margin:6px 0}.score button{font-size:4.5rem;padding:8px}
+.cols p{margin:6px 0}.cols svg{margin:0 0 6px}
+#page>h2{margin-top:6px}#page svg[aria-label="题目动画"]{max-height:200px!important;margin:6px 0}
+.opt{margin-top:6px;margin-bottom:6px;padding:7px 14px}#fb p{margin:4px auto}
+}
+.slowbar{position:sticky;top:8px;z-index:2;justify-content:flex-end;margin:0}
+.item>.card{order:-1}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.item svg{margin:0;max-height:42vh}.item .cap{margin:0 0 4px;text-align:center;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px 10px}.card small{color:var(--muted)}.card h2{margin:2px 0}
+#rulesTop{scroll-margin-top:8px}
+@media(max-width:800px){.item{grid-template-columns:1fr;gap:8px}}
+header{background:var(--side);color:var(--fg);border:1px solid var(--line);border-radius:12px}
+h1{border-bottom-color:var(--court)}
+button,.card,.rules section,#info,.laws{border-radius:8px}
+button:hover:not(:disabled){background:var(--hov)}
+button[aria-pressed="true"],button[aria-pressed="true"]:hover:not(:disabled){background:var(--soft);border-color:var(--court);color:var(--court);font-weight:700}
+header nav button{color:var(--fg)}
+header nav button[aria-pressed="true"]{background:var(--soft);color:var(--court);border-color:transparent}
+#tree{border-color:var(--line)}
+.slowbar button{background:var(--card)}
+svg[viewBox]{border:1px solid var(--line);border-radius:8px;background:#141414}
+.score{background:var(--side);border:1px solid var(--line);border-radius:12px}
+.score button,.score button:hover:not(:disabled){background:var(--card);color:var(--fg)}
+.score button.srv{color:var(--court);border-bottom-color:var(--court)}.score small{color:var(--muted)}
+.tip{background:var(--court);color:var(--onacc)}
+mark{background:var(--soft);color:inherit}
+header>button{display:block;width:100%;margin-top:8px}
+:root[data-mode=light] svg [fill="#141414"]{fill:#f6f5f1}:root[data-mode=light] svg [stroke="#141414"]{stroke:#f6f5f1}
+:root[data-mode=light] svg [fill="#1c1c1a"]{fill:#ecebe4}:root[data-mode=light] svg [stroke="#1c1c1a"]{stroke:#ecebe4}
+:root[data-mode=light] svg [fill="#fff"]{fill:#1c1c1a}:root[data-mode=light] svg [stroke="#fff"]{stroke:#1c1c1a}
+:root[data-mode=light] svg [fill="#f2c94c"]{fill:#a16207}:root[data-mode=light] svg [stroke="#f2c94c"]{stroke:#a16207}
+:root[data-mode=light] svg [fill="#1a0d03"]{fill:#fff}:root[data-mode=light] svg [stroke="#1a0d03"]{stroke:#fff}
+:root[data-mode=light] svg [fill="#ddd"]{fill:#c4c2b8}:root[data-mode=light] svg [stroke="#ddd"]{stroke:#c4c2b8}
+:root[data-mode=light] svg [fill="#6b6a62"]{fill:#a3a199}:root[data-mode=light] svg [stroke="#6b6a62"]{stroke:#a3a199}
+:root[data-mode=light] svg[viewBox]{background:#f6f5f1!important}
+#tree[hidden]{display:none}
+header nav button[aria-expanded]::after{content:" ▾"}header nav button[aria-expanded="false"]::after{content:" ▸"}
+#fs{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 8px;font-size:.85rem;white-space:nowrap}#fs button{padding:2px 8px}
+@media(min-width:801px){header{max-height:calc((100vh - 16px)/var(--z,1))}}
+.item{display:block;padding-top:0}
+.item .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}
+.body>.card{order:-1}
+.item>.ttl,.rules h2,.laws h2{position:sticky;top:0;z-index:1;background:var(--bg);margin:0 0 8px;padding:8px 0;border-bottom:2px solid var(--court)}
+.rules h2,.laws h2{background:var(--card)}
+.rules h2 small,.ttl small{color:var(--muted);font-weight:400;margin-right:12px}
+@media(max-width:800px){.item .body{grid-template-columns:1fr;gap:8px}}
+#rtree{margin:0 0 4px 12px;padding-left:8px;border-left:2px solid var(--line);font-size:.93rem}
+#rtree button{display:block;width:100%;padding:3px 10px}
+
+#rtree summary{cursor:pointer;opacity:.7;padding:2px 6px}
+.item>.ttl{cursor:pointer}.item>.ttl::after{content:"▾";float:right;color:var(--muted)}
+.item.shut>.ttl::after{content:"▸"}.item.shut>.body,.item.shut>.iq{display:none}
+.iq{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 14px}.q{margin:10px 0}.q p{margin:4px 0}.q .opt{margin:4px 0}
+#rtree[hidden]{display:none}
+#page.full{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:12px}
+#page.full .cols{display:block}#page.full .cols>div+div{display:none}
+#page.full .score button{font-size:min(22vw,45vh);min-height:60vh}
+#page.full .row{justify-content:center}#page.full p{text-align:center}
+#toc{display:block;width:100%;margin:0 0 6px;padding:3px 8px;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1>羽毛球课堂</h1><nav id="nav"></nav></header>
+<section id="page"></section>
+</main>
+<template id="laws"><div class="laws"><div id="sw"><button data-m="zh">中文</button><button data-m="both" aria-pressed="true">中英对照</button><button data-m="en">English</button></div><details><summary>目录 Contents</summary><a href="#top">定义 Definitions</a><a href="#s1">1. <span class="en">COURT AND COURT EQUIPMENT</span> <span class="zh">场地与场地设备</span></a><a href="#s2">2. <span class="en">SHUTTLE</span> <span class="zh">羽毛球</span></a><a href="#s3">3. <span class="en">TESTING A SHUTTLE FOR SPEED</span> <span class="zh">球速测试</span></a><a href="#s4">4. <span class="en">RACKET</span> <span class="zh">球拍</span></a><a href="#s5">5. <span class="en">EQUIPMENT AND COMPLIANCE</span> <span class="zh">设备及合规</span></a><a href="#s6">6. <span class="en">TOSS</span> <span class="zh">掷挑边器</span></a><a href="#s7">7. <span class="en">SCORING SYSTEM</span> <span class="zh">计分方法</span></a><a href="#s8">8. <span class="en">CHANGE OF ENDS</span> <span class="zh">交换场区</span></a><a href="#s9">9. <span class="en">SERVICE</span> <span class="zh">发球</span></a><a href="#s10">10. <span class="en">SINGLES</span> <span class="zh">单打</span></a><a href="#s11">11. <span class="en">DOUBLES</span> <span class="zh">双打</span></a><a href="#s12">12. <span class="en">SERVICE COURT ERRORS</span> <span class="zh">发球区错误</span></a><a href="#s13">13. <span class="en">FAULTS</span> <span class="zh">违例</span></a><a href="#s14">14. <span class="en">LETS</span> <span class="zh">重发球</span></a><a href="#s15">15. <span class="en">SHUTTLE NOT IN PLAY</span> <span class="zh">死球</span></a><a href="#s16">16. <span class="en">CONTINUOUS PLAY, MISCONDUCT &amp; PENALTIES</span> <span class="zh">比赛连续性、行为不端及处罚</span></a><a href="#s17">17. <span class="en">OFFICIALS AND APPEALS</span> <span class="zh">裁判人员与申诉</span></a></details>
+<h1>羽毛球竞赛规则 Laws of Badminton</h1><p>中文为非官方译文，以英文原文为准。斜体的残疾人羽毛球专用条款保留英文。</p>
+<p>BWF Statutes, Section 4.1. In force: <mark>04/01/2027, Version 6.0</mark></p>
+<h2>定义 Definitions</h2>
+<table><tr><td><span class="en">Player</span><span class="zh">球员</span></td><td><span class="en">Any person playing Badminton.</span><span class="zh">参与羽毛球运动的任何人。</span></td></tr><tr><td><span class="en">Match</span><span class="zh">比赛</span></td><td><span class="en">The basic contest in Badminton between opposing sides each of one or two players.</span><span class="zh">羽毛球双方（每方一名或两名球员）对抗的基本单位。</span></td></tr><tr><td><span class="en">Singles</span><span class="zh">单打</span></td><td><span class="en">A match where there is one player on each of the opposing sides.</span><span class="zh">双方各一名球员的比赛。</span></td></tr><tr><td><span class="en">Doubles</span><span class="zh">双打</span></td><td><span class="en">A match where there are two players on each of the opposing sides.</span><span class="zh">双方各两名球员的比赛。</span></td></tr><tr><td><span class="en">Serving side</span><span class="zh">发球方</span></td><td><span class="en">The side having the right to serve.</span><span class="zh">有发球权的一方。</span></td></tr><tr><td><span class="en">Receiving side</span><span class="zh">接发球方</span></td><td><span class="en">The side opposing the serving side.</span><span class="zh">发球方的对方。</span></td></tr><tr><td><span class="en">Rally</span><span class="zh">回合</span></td><td><span class="en">A sequence of one or more strokes starting with the service, until the shuttle ceases to be in play.</span><span class="zh">自发球起至死球止的一次或多次击球。</span></td></tr><tr><td><span class="en">Stroke</span><span class="zh">击球</span></td><td><span class="en">A movement of the player’s racket with an intention to hit the shuttle.</span><span class="zh">球员为击中球而挥动球拍的动作。</span></td></tr></table>
+<div class="c l1"><b></b><div><p lang="en"><i>The clauses in italics apply to Para badminton only.</i></p></div></div>
+<h2 id="s1">1. <span class="en">COURT AND COURT EQUIPMENT</span> <span class="zh">场地与场地设备</span></h2>
+<div class="c l1" id="r1.1"><b>1.1.</b><div><p class="en" lang="en">The court shall be a rectangle marked out with lines 40 mm wide as shown in Diagram A.</p><p class="zh">场地为长方形，用宽40毫米的线画出（图A）。</p></div></div>
+<div class="c l2" id="r1.1.1"><b>1.1.1.</b><div><p lang="en"><i>The court for Wheelchair Badminton shall be as shown in Diagrams D and E, respectively.</i></p></div></div>
+<div class="c l2" id="r1.1.2"><b>1.1.2.</b><div><p lang="en"><i>For Standing Badminton classes playing half-court the court for singles shall be as shown in Diagram F.</i></p></div></div>
+<div class="c l1" id="r1.2"><b>1.2.</b><div><p class="en" lang="en">The lines marking out the court shall be easily distinguishable and preferably be coloured white or yellow.</p><p class="zh">场地线应清晰易辨，最好为白色或黄色。</p></div></div>
+<div class="c l1" id="r1.3"><b>1.3.</b><div><p class="en" lang="en">All the lines shall form part of the area which they define.</p><p class="zh">所有的线都是其界定区域的组成部分。</p></div></div>
+<div class="c l1" id="r1.4"><b>1.4.</b><div><p class="en" lang="en">The posts shall be 1.55 metres in height from the surface of the court and shall remain vertical when the net is strained as provided in Law 1.10.</p><p class="zh">网柱从场地地面起高1.55米；球网按规则1.10拉紧时，网柱应保持垂直。</p></div></div>
+<div class="c l1" id="r1.5"><b>1.5.</b><div><p class="en" lang="en">The posts shall be placed on the doubles side lines as in Diagram A irrespective of whether singles or doubles is being played. The posts or its supports shall not extend into the court beyond the side lines.</p><p class="zh">无论单打或双打，网柱都应放置在双打边线上（图A）。网柱及其支撑物不得越过边线伸入场内。</p></div></div>
+<div class="c l1" id="r1.6"><b>1.6.</b><div><p class="en" lang="en">The net shall be made of fine cord of dark colour and even thickness with a mesh of not less than 15 mm and not more than 20 mm.</p><p class="zh">球网应由深色、粗细均匀的细绳织成，网孔不小于15毫米、不大于20毫米。</p></div></div>
+<div class="c l1" id="r1.7"><b>1.7.</b><div><p class="en" lang="en">The net shall be 760 mm in depth and at least 6.1 metres wide.</p><p class="zh">球网上下宽760毫米，全长至少6.1米。</p></div></div>
+<div class="c l1" id="r1.8"><b>1.8.</b><div><p class="en" lang="en">The top of the net shall be edged with a 75 mm white tape doubled over a cord or cable running through the tape. This tape shall rest upon the cord or cable.</p><p class="zh">球网上沿用75毫米的白布对折包边，绳索或钢丝从中穿过，白布须贴在绳索或钢丝上。</p></div></div>
+<div class="c l1" id="r1.9"><b>1.9.</b><div><p class="en" lang="en">The cord or cable shall be stretched firmly, flush with the top of the posts.</p><p class="zh">绳索或钢丝应拉紧，与网柱顶部齐平。</p></div></div>
+<div class="c l1" id="r1.10"><b>1.10.</b><div><p class="en" lang="en">The top of the net from the surface of the court shall be 1.524 metres at the centre of the court and 1.55 metres over the side lines for doubles.</p><p class="zh">球网上沿距地面：场地中央1.524米，双打边线处1.55米。</p></div></div>
+<div class="c l1" id="r1.11"><b>1.11.</b><div><p class="en" lang="en">There shall be no gaps between the ends of the net and the posts. If necessary, the full depth of the net at the ends shall be tied to the posts.</p><p class="zh">球网两端与网柱之间不得有空隙，必要时将网两端的全高系在网柱上。</p></div></div>
+<figure><img alt="DIAGRAM A" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA7QAAAHQCAAAAAC0VnkXAABnyUlEQVR42u39vW/rShv2i/385i1OE3A3aQanYRVNE0BQcDAb6sw+BWsHgbDYUZ2RSk0ale7IThtq3Ib/gVYTCJ6GYDqqYze1Bzh1lIKULH9Ilm1Sy/Sa63n2Wl4yxY/h3HN/znVfbXFwcOgT/ocbAgcHJ7QODg5OaB0cHJzQOjg4oXVwcHBC6+Dg4ITWwcEJrYODgxNaBwcHJ7QODk5oHRwcnNA6ODg4oXVwcELr4ODghNbBwcEJrYODE1oHBwcntA4ODk5oHRyc0Do4ODihdXBwcELr4PBX4X/++Vu4AhyRq4PD2RKz7Vgca2zhai+az6T06umIwy/sD3g6+OrZYVsn9g7OPOYi4nvsF1fnfuPkrxwcnHn8VWxfS9nVgYbf6cir/ScvvnB1hjlwzjEODk7TflByr06L9faNz05oWSegDk5oL4ydFD/5udvt9gyR335qWXBwcEL7Vfd2e8Yxxw+++sQJHRycT9u2HPMsRnxCqTrf1cFp2j9iHL9nzj4Zy28dvP34CR0cnKb9gla9Osfdffvg7dWHT+jg4DRtu0ZxrVe3R+X21cFXZ5zQwcEJbQeSekw8eRZc/uAJHRycedyWkG5feqRPAeLtm6J3WGvxvkvrpNfBadrO8VSNfHV1dfWmGL6lkbfnOcMODk5ovyihB+X/27d/84Zbe2ZG1+WAHP4uuLSng4PTtA4ODk5oHRwcnNA6ODihdXBwcELr4ODghNbBwQmtg4ODE1oHBwcntA4OTmgdHByc0Do4ODihdXBwQuvg4OCE1sHBwQmtg4MTWgcHBye0Dg4OTmgdHJzQOjg4OKF1cHBwQuvg4ITWwcHBCa2Dg4MTWgcHJ7QODg5OaB0cHJzQOjg4oXVwcHBC6+Dg8LcKrXUv6CchvfgVtRPaSyLQkIaXkdooArT885M61Wma/liZjTIgutTzRREw+5FS+z+/642ZCcvM9y5yrSH2PhHLP25XZCQCE7c9e9cA5Z9/pcNKT8TlrlbIzUConyi037epdJoZwepCah0jyLw//chaWcBr/eGAS43ke8OMuNgw25J/B6UT2g5H+I1Xae9vvH6Pru3n/esfqZ+cT9v6NHnh6kQBeMWzdTLozBuKujrvx3xyLTtx4T8+bLOgm5ccdTiDghf3nMpXV7SBdULbInKRyGcDXAGsZ4evnEx2NOiLjp6qIgw+MFHVshPFnH00GKM7WiDlXYerPshnz1mIwNp8ffjRPWHwI4T2m5jHV9fwzKkMMOPKLNVz18z0ykWRAsPmQwNsFcsubNOP2OlWCbO5DuMOJKszszvNAKMPnjJa63+umatnrwND6YS2vfltyuevNI3T7FnwRM/8RWev3IguFoR09KFZqic69IdJ2bqo6In4wNPpPOsmaqUnort4XxpjX8bwni9VOu97iOSbmcdTxItlOEmTlwetu3JqC7+b8yaTq+gDtqkSoVmMWr+LWTDRK3G+Z6FiZNBFfjOfIuC+k6G2iYw877lTK9Uza1ih5A9Jgm+/Ax4GDw+D68eDT34l2+2vweEHgxcftInrh+110vpZB9vt9nHw+KGvXF+3/3S/BsngAyM3GNQj0sGN/No+Jt28wOvHx+TZPf+63m6328PRHPx63D58j/n+RXyPhxgk2+3jM7EZPGy3j4PkcMibTzu5fndj+zGh3T48dnAjDx+R2e0g2W63ya9eTePB43a7fTicQMmv7Xb7cCi019vtdvvrJwjt96iIGheW0Nw8d8RQHARDxpX1UrqJZGiBDdv3464DYPwBP0qiJ6L9+0hj/SGbtAj8tejCrZUizLqp8hirKcV/jwefxMEVXB9ezMjxMBE/wTr+NoEoXoQr0+xZ6O+tQ1pDdBca0X4gSs/4UOzMqjLwF7Ll+7ChX5nx+vyzWtS4k5BfShyEdBQNCl5FuPTi7uUnkh8RivoegSj7quQ2zfj9PJos8DuSWYa3jGl/DZ4Z86HjPYI5wbTlu/C4M0Qf2DClQrHuZJhvpkFYJJ2ITfBqt0cqZ9Vzu+xK/lv+kPDx9whE/Xp44XU9/kqe31oySK67c4k6cXYeP+wsd+JxPQ4eto8fcJW7icrVL7GrF/j4+PjwKt7xcP3imO6uf1l8D02rhuplTqJ6kfu46fL6IoqG7Z+1TD9awbWWHSQlvGmuvQ+omJXSpuhkmNNERt3slSvLcvLcpLcymD03dO7LNPsZivZ7+LSB2bzYj5EW6+fFKxJEVztVgrkkbN9hllOKjziHeqI9e18sWheVKckHvNTALCed1A1Fw9iidBcm6hWDF6VktiR/VttiFeNh/COE9ntoWr/cbp5/Eg9fLMnjadkdkYXyvHn7q3AZj6qPKXwPj6rlu7BJGcflf+d/ISsl3dTojjqLA20fluNXHyaTZwZHWUaJ07RtatqXajTAPFcOUvx+6Kp01YY+/7V/9g+HStNkMxjftT2xI+5uqw9kWgIzHamOXrMwnZRWI9lcP48ep8nyRYJQsnlQTmjbG/NX293lNH75WspLXr+Vs374jtOsi6xWtBYfOW0QdmZEponuqPL49TLzandCMP8p24S/C0eUeRmgSF6SJYmoM76fK0EH1ceaq6sP8U5p2YX5ZiM+mCzLrmQnQx0F065W3mwSvNi3GUyupHz+OiZB9EOk9lvEsH89vEqOvCyXfXh4uH7sKmHwMjvQ3oN99E46SEr8Sh4HH3wZv7rKjXSVS3p8q1709Uv9ISmf71HGWL3iupRCPA/Yz3w6C2P8k3SR4rD/DDbXH9K0k040/l15Lz60k3Ux6YbLI81g1M0bvK1e+wS8qJcJwP8ZivabsDHOXtYOLRcvXoPpcMh/dZOWHGjvQ1lXOY4W7aeLrYIPkRJWZjnphE52xGjSEU/tWvjmZfgtyp+Pg5kWdz9DaL+HT5vN9YviivyViIZh1dXlqw5kBbzpvf5YHmmYV+0vH54uP+ZIrspc3Hbzmheim920lKtIlC8mUJ4lz8chjkKnaduDEpjntm/B8/pXKzIjuiI3NJ2kJXXm8yGhLRPRAV2VVZvBh+hmJONu4se539mWDyl8/7kSL6roRTV7wthVRLXp7fyMSpXviY8yM1nPjZkTWgcHhx/n0zo4OPTMp3X44zjfKN4f+UU7+oA80Xp1GNKznm0yexav7pro8fwo78yTA3jYw3M6oW3V7QLIR0wQBgQGEP4w86smhlznDXMoKn8ImQ8MiyosKjDNFxBAOMpH+YicUR3wH5G/vtwoZ5TXB4zyDPzhCPJRHltKyEeS+1Eea3JGM58Kv8JnLTDCCPCpfCoj5vU9588uUwwTYTaD+nZ8qn0iYjMANgPhwxCKYQEwJNk9LgB1blqY3U+AMMIgzLhqrg6YceVXZncg9R8CMALqw4W/FmZaMNxd6QkV+JVP5UNlni61v+AUisq8vIn9rRzcqtiPPOPmRVU+7AasDvb7VH7lN58DfuVX9ccYAX59VHP79QXq4XuO/R3sv1Kfw2ctmrP71KfGr/DX+5NsBpsBm18Vfnes9H+jT6tnpp5284MPF0Myv4KwqGeBEWaZQ+YPyWopKyIkpSxlCbKsi5Nnb51//5qbeW8Q+4+YI8vZkRszYi7LOipZ7n7YI9yd2m/kgAofdrnAcrJktnqeyPKwt8MiyrMQMn84WgxvmpN7z7YweTtFZsGzHtEdZV5EgKRU1ouqlfXQslSglZYe1gMtvZ32sp71bNiseQdzuhatYcGwgGHDwfU8UhXgr6cf5YSJKnZi6Q8zwmJ/1eZald+sVcNRzigv7u4ZKUspoURZr9Hb1qv/V6tai7fT5ruPQOc398XwxrNeQx9jSxZQ+XceOo+xQKle2QI29CtTOqFtDWm2eq9KPSUOVueaZLZ8mr67b1jv9XvcvXbszpI6MM2+bP7J8sSWga9dogsauv1I33jBqmez2Jbq3QREsOLq8WdYyd8iEFWAeY+ZYlRXW5w16p7y2HM1eM/+OjyBB6o+zPM88PZf2v311al0ouz+a5e47/JleNC3RlX38G5VirEMXIeB9jD0ea9UJslZ962rt0dXhJ1Fh3ddpfTOjEw4gzvAs+JnyCz/h//XN7iJ/9//+//xv/O/nTbjR//rVc+K0P6//7f/4//lf+3m1P+3//1/6+y2/z//z//l/9q3jaf/9//T//J/fm+o/+//y/vHOJ/WoTMPDpQrIvt74YS2f5ACjGDlRuIvhSuu6B9KuNoi3UD8rXBljL2FdkPwlw6O07S9xCD92Mb2H4ioOu4f2PD3T3b7nE/bS9jwr3dpgxPdzeTP9videdxL4+/ezP/2MTAniKw0P3p4nKbto5o102K9VG4k/lI4oe2hYRjGQOBSPn8rnHncQ7i6Cie0Dn1zad0Q/NVwKZ/+YRXAjyHednA+7d+BFG4cZ6LTtA49ktkbr3dbXluHPbUZuUuWACe0Dh9HYG5+evnAGVDieOvKqPrRj+4CUf2DKb1I/+0JH32qG8OQ8Cc/u/Np+2cXqjJikSblXy618q/16p2m7SFkFelk+pcPgvp7I3FO0/ZQ1d4OY9f+6C+GE9q+WoeT0g3CXwoXPe6hvILSEzcOTmgdeiOzMzCI0I2EE1qHnkCGI6QXFW4knE/r4HxaBye0Dg79Ww359uwCLk/bQ0RB5AahG9cDPcu/PTmt07S90wSL/66B0OVp20cQxumN12xXlp79pvUbLhDVt3kF1wCZ469oTb0KYAUEFOChAvC5u7+5rZpf/LVCa+9H+dnz7P01zu47ye47z362c6R953vWq09tqVse41k4erFmz1x50AKgRO4+KJX10EorLKWy5SzMwmJYVCEFDLP6eJ8KwqxupY0BlvUvJsunIvlsdLz7LYsIat+sGadS7UdLK1tKSglemoVQVPMFQ5LxEEY5MegcKIhyGOVk/rCoDOMIJtPMH2ZhwVr4lRFmTIURYVHNyW/uR5CPIAdG5KN8lI/yYjjK93e160pfNQ9Zt4gfZv667vQuaNrL73ra734CmjbwBkFYVD6VYQywFpgxVP4aqL/q11fYfbuBgfKYF+vZ23rgq6tBjF7VbbY9Vmn8ouX232UeR5UR5hiDYETd7b0eXbEbZEH9Buu3Ub87Ub/B3VsGs3vfohn35v/QNCf3n07dTJW9YNTXEc/+fQC/8tfNZDmAefnB0/x441e8OrQ+5OSBuyF4/0jeP8vRf38fmOb9inqREqZ5vWbDAFG/4fqjzfV5T9F8ZzNo/ruGox08I6BhPrcecsxCLifak5tBGREtFn+v0Aanmp4GYBBPS+uraeavxZNU7D7di+Ju0a78qnnzjbDvpF7UCuvpq0a8KXsH0t/8ekfqUtGcH7/5B9XuCtTqofnHGKia3z9RwgwpYFiw+1b9NR+GjQ6Cov5H5jMcsRgCoxxG+ShnNDP1RXzWYypCRnlmpgXrMayFX+FD5VM1d7ceVzR6+mCtME9LXvPDeJj5jerzgcpvtL1f1XdWAMMMHxgWQ4oqLOqHOdCdQ4CEzWAzaMRkJymHi2v9zGOGFBVhMQRGkFMMIQtvvBRGSEp5f4OnJeBZSoWtjRPr2VICHtZLiygfAZCPdj9khLuPdhElb29leFhKZkfJzQN8ntoV6LzRrlqWSiPLv1jTBqciJwFz9bZNvDdO5PisFc96tRVbG8u2eXW2jinUr6+ZEbuG515j0tYfNV/ZfeqdsN0t3u6Q3SfPDrdh1kkg47NbBc4NqwQ93F5/qkfI/nWcei7dJxbpi/m05uRvQ3XESfzoWHoH/3/6wzv4SXH4G17+6+WPb19j95f36hMOPFnvs+J0Sr7S0SffwNkryO/+xZLWZzz+SbtaRYv+PO3l8rTZqV++W5NnRe8mUn4uj1OkZEoaEV1dSQ1SyvAKCCIgksgAbEoaBDIAbuSeQdUGQRBoAikDsEEUBBogCuofdJACkQUdQRSlQLr7okwhkm8lfH9f949/Soj37/nkDLJDnNC+HrKvUn72jvbnhtvz9Oxa6CyI13C9Xc4ChCizR2C+tnCHnqIpMwrCqQ94ntytBh5+GOYwnvoSD+bhBGBoQn+i0ROTyJS1AiobrddTmVLHtG8xJNaup+H6LQ7le34ijPmS2vgrzePwpO38nqPWQ5qCc2/ZE3grgOEdaj7BTA9iKSUqZ5bJ30T7hJlXhwAAM1cQhTHoNDYrVG3OLBVcbWclIG92NyNWIONiA1B/PxXxW0ysA/5GOE37lqefdOoUf0OcbWSuQilhbPFqHz4Lwr2OVht7wyq8H7DIguCq+cIuoiIm8ipdx4DEChldPQ3SQBqAZTkGpCEyQSSnRAOA4UxeBcQmkvd91zpPEYT3zeP330gEVzJAy29dyvg/v8egmvejK8L2TNueHYa6XcRRsMIbaUUk4JAa1A48bZjPYDg8MEbqI7TRHnU4OQw9tLeo51qusJttAE2VBSXkrOAqrisSCGPrQQnyrcKqn1nZbE6+kaL2VGCLjqqSYC7vR+ovF1o2J3/73spmTQ8t5PNMLq8KIGRNnhnBHGZGGO2BkAgDsw2KDWTFWjQqNqhTjrkoFdyozF8TYzwYRwvITOavH8jkkplZsNZMNiAs5QDWGmQWalBXgyO1IPJHCq04Zat5QyDNBMBspcGfEc7M5kFJ0byOv1Fov6q2eqdpzzYz5/n0QTG1NxTDGKZFWBgPvHDEYg5zYP4vhTE7F0E3MZWbRALe8l+u5wdKcj4xvx8U3nQGU5SYIaYUKBiDmGEEWWbQDzPDm4TfZe9a355RJnXaNrYjIBEA0YpcsdalusGL1PTmPv5mHc8uJrT54KcFmlqDUjEQ71pY7u3VuDaDFaC2z6i5m1C8V/scart3QBYAqnFF4vpMK4vH7uvqoMBAHSs2yHsntGckBN+ZYbmCkgDSSpOM8qW3UPdxih15387F/y77aX9g98Yus50fyn953gcF4KaPDmsrWMEoQ5WMFBE33KxVfk7lxt/o0wqjcPg2puZ9/3b9iS/OwAP7A7WzcLzalim/G5fFxTRtcXqdtE5YPmBPd5r+2vRwp67hb1r1Lya0wy95HFjRuzxt2V3CvuyypL+PxRWixVX/+3tqFzOPk+uT5vG7fpnBdVG+mDf+1w711RYpTOmE9iMOxReQfrfe6Iq+UhP3T2aNOOOeT5kQ5Q1A+gtKbJCV+WixqJWu+ouF9tSIWVrYw1N8P1ds2EuR3fTwnsUZ1oE59mBp0TBX6GJYb6wNDRAtAo7TXfwVQvvVlf1dC3rBD8ET79VuM89LEis981t62rem+kC8cUv7vf7WQytbSq+mziplzZnlffRy1tOLCFX/lN/cZ/MFd9yPIC+GjOT9KL+pa1/zkaQEeT8Cec/z2kJbgkIbUaq9M6q0wob+kMyvatKNNSK7P6EYohzATqgyU0JWKqyXEsb2Po7+YrqZk8wTey6aetxrSrBI3o/yUR6jpYeemaVCo6wHGqVlqWyJspT5iJq4ZAS8zR1nveOOms5HL02gw0M1NVVZjRF5TZMyypsqiDS2pQIt4R5i60VUfoU/JBGEFBX+WhgYUxnGa8bDotbBxbAYFm/lABuWpNdpjEMWqufkMTRESmLHmFVT34zX48qvwqKhxdp/l93JzY5/qbls8wuzv4XduXd0QM2pD1jXnuix9jf5jE1N7H/iiaxtz7t1BqnWm0rz2eCYN0fqNX5vjy+TzS6z6I5bqlWQ3UZKjqtVNIz/ZmI3KU5EPIPziM4+5uV89Etd8J6dc85DIqe3puchs9yJY19KT6uPcXATO5ouI96QlteiZfarwVvGk3haQA7QUO9VDcdWVfNX1cRbPtWe785n3dSGVZiGmwsf1gJ/eHMfa5RWmjzWqKg6aukG+NXB754t2Tmjv1hor34tTkm0GVP5lX93z0hCKUvZbMVuqMMyjKbM3/z2jqRzBORF5bMeHxI7GmEYD4v1E8/fmLXwWQPjykwphgnAZiD2VGwVZryGccWcHG7KfJTDCKVlmY9ApYzyhuds2NzEKGe0iPJ4Z02m2d6ItU+81xoOqU+l92yeHE6Yp5+tp5VWT0u+nvl3HqClV595d/6n85TSs54taayCEfJ+JCnl/Yh8JEvym7K5uC2ld9gKw4ZkjcfydFLr7a2VJ7Y074B9Vkto3lsd2EE2FFpdhaJteMA6libPSvrT5A35lJtTc71PJFGX07TT+JNqeDeVzs5N7omQPzVd2ptkwbyjiWDVuENH6/2X8S2gZwdC+4LY7U2et5N8oLZPmyQuF4jKTgitmL8bq/pAbYX3gfjW56JiLct7o+hsUy/X2GQ1L2SpntTnnkCufEdNfGXh6Utt2jOr60Ut9vqNEfhBNXeXqoiyzM9+A2/LdQ8G03vxyPl5Xwsms5QgQs0mQYQOJkk2AdQ9cDshlBCkNgjC8MVG1zQIpLQ2kDOpSYNI1sRuaRAGGql1AEiwUsoUKy2AlFJKtAzkkcofrycUesnzNPjzpxGvGTnKk7msXqWm/+fF5rP8rBqu30nvqhjPpkeT48yLNEM2JVYF8z3Jx6hZrIT1DBj9amYVrLCeXCrS2SphhVUlpNlc2XCFxEQLBKilJLzxhAdYkQFMlsyONLjti0aanvjd8o2SCPlOqYDTtB+cw+9LZA/rwc/lJxZVyEL5MABPoNA2ej44IcsR4kCbBM0cM9bWY3NjLKLh9BmZmW4CABWAFcrz/P3iWZaeh1iwWvZb58Tx8YVeqY8+l9O0b65kN1+yfX/gftsdVjoPwpibxnzT5PmTk1r5iDlSZKDErr9lxG0diBK36zok5eGNqyuul4Aqowl116RMargNsaHZz8oJIvOyf9YnWLt+ZO2x/RGe/IXN45MI39dHvbOPz/RoCeZxHIyqp5GIXwiP9KCUB7HPaNbEW8rdYRoqtrV5HK1L9CwDNt40hGgW4xvrmfp0JcD9ljTIvJ+gdmqTQ7zLa3V/0qe9Hzmh/egiWLQlAd/JPM7OnAgzg1DmPh7IzXUYaySCFTAz4vcATKmWM1kns3eZnqaqWStgGoKZHrgYQgpCjzIfEBcV6ncUIUCEYcGQqPJZi4LKeD9HsYr3F5qb7JRP2yuyjst1GPiaQzHq30TKz1xpMhArdMxU/ApjFGJsfGAZTsOkXDFVKEAIdjUj+V46oVbMyxixG+HFXPh+jJAjIDLwsP537ZdgkjWYtVlThus1y/4q1s/Yt6cL/8uyR896ueKKUyyUJ1vq1TqltRr5iyHNwrirM/vnthD8xOwPe9g174xOf3p2qriiV13zvoWmPQvrvk2k7oyDeHXeAvYpFdpLvXuMrygI9j+qL2rqv1FozQ8ZsI+Yx6M+3nYvX8YxlTBHyvSsM5ROaDtY3HvX67KXItuyprUSrP1zt61Wy3FS9/M8fRe5M4+/pdl16Q413QW8bdSXtHUIaaguIbXHrpFH07rG5LQqTXoksxdM+Xw1sfDFPK1VkGaXJQ/pavm+X/ekQixlabPwAlRZRzmiojXL+AyftlfFO/+jN3c6/trXS1GSzMcX7C3VnXk8Er1hn1JlGJ9ROvNlNXtkSZfDcrfnLjLL00u6E9oPLsjv5kb+NV+cpxO4KtV6ebmnmnTGNDfpksMu5XeL65acxcG6+xTSsYDHsrB212u2d0GRPy606WmOy+69nqWRCYFw7UfeQ9EiW7lCrMguYHoe850m63/+2fy4frv/83vMk3f93cFXrU1VanXZqoGNcCvAHFteoN3tsUiFPSThOBUUKTdOaLvAV6M6aZHDJQnNBxefo61gWI1bO5dkvOYSOdAj20nK+RkmNIDsVS+Ub+HTnuOuflVtBVmUZYWzjs8we9qLcgm9mF6iqveoLp99h2Wwt0Jb+K80nz6YJ5/3Ws7F71ARLjYXrPfprXWctXamOqR1iUF/e7DV/EcW2/25rnnZTH4oQvHVDMqoW5O1/WXmhKWf9uXGS7I/2oZvpkjlGT61dEJ71vK9CsVM1vXcZ+wF2IivFhjlhJftU7PpTGqzrCezK5GsYNl5IKE8stBoo20yrX30qn8sY39caMO3VJ8wGs6qm/jyav0Iccz2koGo7uzjLudfq3UboZRSdr+nUh7zRaZeuYyHFsAXP8anvVT0eDh6I0hgGta86v0ax81XzeP7pBiS9W+n6KVltlVnfArX5gKbKo/JnJoU65Ik5mfhYpr2lXUb+KuyYc3zz8nTfjHwezMmKwh+hHncaYiraLHqcLvd/llOiOV6ia2r4NbOPP74VHilLu7Anh2K2vDF4Iu3WJjF6vePeGkdT79WPebflwgkyGNDospce+r9pa5fgag/VlxhRWhAmBJYv686Bi1Qb23g1yUfsTOFWPYlkaEnXEuu/5h5TJoA059mHl9MaF+q2tKU++164jyJ+xLS6eBasrzk2HanELsNp/mtnenfX5G6DP3S21NIZyW7jdQnJ1kpnNC+geFbw/yByffV8HEyKLH3l6yIGvS1uqK9+PEWsHneuaY7Zt3mGcDw/a3c0u/TC7pYIGr053y0ei0tgexn7PfQaaci26ZPmwb//EFSiNEtQEPKfnLDQOU07Wu84lpQH4sJid9fNgmj6vevi9KwdrYWzbrcT9smz4QUl6EKOVZcoWZy34feiD/yrvqsacUrHTdI0Vfnp2C+ah5fBevV9qIyu+nhctCyTzs1pJcY6qPB39XS96fNumHkqdXFCe0Z08yKzE6uz979/uVpOkBcOObaq91eh2jPVIz1MrmS3ctteTTMpBaL+Okop2k/hFeVivf+yhuv5mdbT1/VW+VqdXslvwF/VxtLR7eZzxaDMp4qH5cJoKWM0qCr2pZz0qyno8c4oT0nRlClAenk3HWuDfNlsZ1e1D5++57bSNdc92R2SSkjNRkDUogqC7uiFTpL5n4O1dClAlHVS+IJReYvUqHO1T1fNTblhgEivOTYdlZ+1ZsK6jFRk0DyVpDGrRJU6pkBqHtEHbEOgt+DzWCzBTDiROZHujztWybXq4KmVXRH3cz7A7pH5zHp5zhjLp827atT216e9s6zyN3biobkbZYLLhD4uw13b/vhKQOuzaBxKUr1Q3zaixVX3CcvjBi7Ds30fPkbWw/SzCTwqW50JTof1W8tMP1zY3qKwGwGNblampl10mqqqjqcBm9r2tHB/Br8HJ/2YkIbv5BPG2q8ICmB9Iwu7+b3Asj8T1uGembYXK8AzVJyu+6xKPSmL+M/DwpssAKdLGXLxZdnxMvyw+qAU83iHXPFW1i/NILvQ89jNU2B+AzbRAwA/M9XNE3Cstz6EZCHyvMWfVa0sy7nWJu1QQMFeL8BOc3v0yjt6EaPjcfZm0zKsRPac5ABFCNAnxMbFgDDz3POiBtgUcHFmi116EN3mfIxbdZEacAOgDJJKKqkzejxKpaBrFfx+yOHeCqQ+zyT8S60VP1cob1BWx2s1blhAB8gxtpPdk4091CX54wutKqa7kSryxCXaJNCdaKxagyoUsd3q7JNC9nKjT9da4DRMaGTZuqbxjwT+uRS5Xza9+HNJ8LUzco+YOwlGUZ8KuUxTYh1tgLULIWC7lO23YlWX/jwV1GuWCoAqwTtFiKraQzx1eOJlE+6VICscz3nyWUf4gWXEtrXtqLav8FzXqXxAYLxAgg+0zUzjkHVcUwKKr9ze8j2cjkAI9rLpqYVKQUKbDiNSWWbUruJ90NxdNmXANNmCp4QRwkQ+It+dJe+lNCa9GvRflEBmPkLeT8fAWDEChgVC9I4sB0TM3qiM5Nr3mUgarxetDZvM0jG62oFtyaGmDYH/ZcsIcU7seyPlPZIkzoeZU5cvD5BFAHW+/ZCezGf9qtsMWavr635FP+E7zOuid0igLDz8HF3bpLqdF61GUBb3YmFBhhCqlvd9keEjKLk5GtUQgVXScO7LN5746Fa0DUrSL98Wu/1mFPVFXlnhYTHACvJmE+2Qb/z5IoIWAwVxQXsIPFz6P8+v255v+s3PxJSjPS6TYlQpS13JsexnO3KHky89154DIteDOvFhPalgx+tx5VfEx5/wIcqbRh+amAtgJ4BLDQs6J7sq7vocacWXGXmLbvfBsCMh/K+1U1WaUEVUr/I6qhTFGZhUwh3yjxGAEFfarovJrQvZNZWTxx5Z2nadf2ehn6RfkrgDCzVfAakGZgLVK51lqfVs9/bDteaFu97CmWdrFUltLxQjkbSC5qTmvEx77/Msun2iLH3wpfpzT6Miwnti2XO8z8Uo7SmCWxURlSf6TLrLT0UKqunToHffRljh9ZxX7YixHthSRMYVzu6prbUgDV1PikX1bFj1O8kO2MRHTeaNh256PGBYateas79B2eIr1dvqlsB8nMNndTTYhtDGqf0FrKHXTRviIO1Ltu166OduTQ6ykWnJ9tzFlHZrOFplmWeE9pjUYDS6sVwpzIFEPjD5ETdRB14tOWsDbM2LdoNZL5pHHQWiPL6U7+TZmYcKcCLyW69VrVYtBZhWmvz/EgkyiqBvS8W72taAawCM11pFz0+MacVm0HmL4AFBlLWJ4d1WM8BTDr6XPQ4qozYraLxJeiiOpMs3ReRRQrG62quAOu1T0AwV7acxCedooO65JMUquwMuT5soPpjQnsrVhCtrQfDChgVq5NGawGQCERCUxj3MVwNxv56X5VxgeW0u0sovzfU2nMF6UJBmiCQos1YzwLw6jdacNSn1fGhMj0Kv/Fp+1Bb8eeEdr0EFmk95PtFMDsdYCytx+fKQ/V15kGQxrvvdx+I6s7xXPREZGs2oVjWPm3rNkKAaXiVo5l/zITecL0jK39v3hiA+xvn0x7FOFegkxtguAaoJOJoPME2W09CIz4Xml/gAWFR28lcIpRj+toWpLWyk5skjbHhuPZpgX/bTFVFrEBHi5OORAl2Z1+pxrdQb2jTClheDYRf9aBb1x8T2oXMwIw9oBAG1Bxlj7P4mKJeW5dK558pO18EwQqbzXd6yl6A4q0zpzbqVNWa1jYMeMtZsVA02zRuykWrqar/toD69+6EZpytAG/8zMs2wvDKTJcGUI99qGHkT26CL+fhqlxAE2PSs5zj0cV7MQQwmULFn7KyMh9KXz15nJ2Hc0RXmjatOmVHafG21bzSyxLgKknUrF2X5EHqKxjUgab/3jxkJVOpqWz9WBaYzsus1P7rAIQF/gmDQDqhPQG7IK2DuAWAJImOy9Fuu0FJ+sndpN4iSNWBhsq6DxN2pWlHnRr3Y/5t72QTM6m5cbZlWWbluM3suGIySCU3gDTHdHgmZsEzygoFeG+ErTzgV7bKdA8S+H/MPA7wiypBezCsBHgrG844XjIzAhjPIKuZhz58PSOS5KC9sHcZmbX37ftIqgNv2aqSXXF9e0ZsIDKP9GpfRjhMWhwNPR2h6vOV4gjH9LQ4sJ5LBUTD7Nhiaof0BNvLYPDmh4/N3/VvB8ng19Hvs91utw+DX0ny8PCpG/i13W4ffm0vh8F1/WjJYNDFmVvF44BtMhg8bLfb6+v25kT9gg8e/7GboX64fn+Ir5ub4eHx8cj8fBjUQ/DdcSlNO34dPEl3hdx17ZAUjE5EmAZafW73+z4UBah/L5wt0WimSdF25Kh1w1vxqBN9Oymh1aYjpQK7oWv7Rplzb0aPy6OOvJ30hAD5z/m0QXadar1/k1b8PsEAb7/uxmkgvWilvYHF1LNJHLWcFF62H0TbeLmoJco3Lba6nEmdht2zX+ozZkf9VPmJIJ4nekKk+ueE1vhkk1kAdUbTy7YyONrN1Gtj/gQyWV74IaMsUDBp+bLtM1eMBzILqcZA1aLDHM/Hk2LeVeYzuEJfnY4byYD0qmZjrINP8Wosr9Iji152148K0Ys14HptrPA8LXu7niLFkT2XtmkJLEUIn9o9Fd+Ui/nFC0tVmExjxt++oHWhF5GycwX4VYt2gVLW0x1VBkZs9exhQnzcX7DMbfKreuEmRcmrPG3qA4GpW1A4od0ZJ6+kNgDMeLHzae26hFjP3hZabzMoFaTCTxDJJ3diDCfju0tnz+ORarOj1c7Sb3sVSKcJ9r5ou3PH1QBg3E0g4b8tE+1tYmAm3jbpb0uismHvNE1F1ITx69r1UQKsLLdO0x4KzGvzeIkM19aDWwOES+vB4gjVib1GAYlGjaPJp6ZlAqJSFww0CAPRms0A2q1nTZPW4yXJdQJ1oG9Ne8b89fzsVqafOHkU4dVRCr86smEgGq5JTRMVsR5E6zfHLhdAVPVkz+OlhPYla55V2oOVBKiEgXCiQVdHVMh9E0e4vyH6VM1Kmi0vbKNaprBo2HTbXw7aRQnRunlF7fm0aa3cOrJu5pP1kqwEGFZva9qFXE/Jlh7g1W1Bhou39/GE9GcfxuUCUS9cfG9c2ghLCfgIiFHWTo5xio3MEGCaheNciU/MguziGyV3q9Q8avvMBV3E0zqoLLjplLFdlWVT18zRjSZlGbOqOxw07kogVRDRb/wx5orhDKRAAbVVUnIiS5aLAuo2AZ+jB/PX0R0XJbXdPfBk2vZysZCTts1je08iGlfZtEZW7qEA4XejwvS/A2CzBebHypolm0G9fc8TxnqQUoJ+teVkNIt7JLRX28tcJ3ppfNjQJ2raPEtK7D8DgGPbpCVLBXqGP0zEZ2h8rAKEuaBPK8WKNDMdTNugdeJAKQwIs9lC0C4toeVkB/avjIJ/V+ajyTQGPXl7vdeLO+5HiztvP4NqmtRXQqtnqx4J7cU07ctIgfeC28MbgDhu5wgjgYUR1VqYz9Tzetqz3F9wPbUAcbZUHWyla525okwPYmXtnV3njMhvuhlgHw+UOOXl50PPjtQziqi380/Kdc37pA9oT8R260EdDmN7HwefmQVR5Vf+5SvCVzogbFtmO9AKcbDfZdoiWfkEkWGSbsybymfx/pb1Mlf1Wm2EBMIwjHnt0+peERZcKhBVvbt82ygkkPaEgwQZ3DatZj+u6Suq7IL7rmrORDmZz5Pvv0dTS78s/UADiElrpy3LFauyo04LPtzN69U8PxbyzlA3zcbO2jWKw+Kt2Em/NO2lhPa1zEYpNk0PfNz1qszGxwklNPA7gYxP0Z+uVqtwtSouN7IWIBWlUuW45SBq+8V2ExawCOudtK1W4JrOIsiLyHqKMgZGR2QunmtbsvB2cRGAoSWy3Y/oj/RpWa8zI8zevLlnCd6JiiUFbCMWoD9pbhUXHVkPoJgDDG8XLYtY2wZn7RMWA8Awb3F1WQidX3czwM02jPLAfXp1/QmbwYaDYKuEZAOvwq/CCe0ZqjYSK6vmizpGI5pszqmUjFagiaL8c0kfvVgTracXHFphIJqtgKxdQqquaNB1JQBh2usnODMinHS13e0OwrlUpzgW1ZJ8JA9rE0v7Nt+iC0SdJ8X2fqny5AMSAKypjPjUjoEZSxWIS0aPDaBM4Fdm3O5lvfb1wioNTFMkbGivE/xcQUzazah7YBQno8coUPuykVIBnk2SpaLXuFhF1Evz+K5SyeQqK99wBN92jRSgytIvV2H+mWm5Uqyyi/suZUaoW44e6w70QrxaLmuavTY92roWqbP9tBqtf78jgDP9PI8Y/KP14nX42EWP35LZlxai54tl+fhsOK2OwmNSK3axgjVf6Sp/8fJS6y3itsuwOghG29Tm0loLVCJvT6q01vq+o63l+mrCv5NfJ4VOXpnJlTkYt4Ct5y2qfmvai5nHxVvy4632HoUNjRJwLGRjkIDOC4Iw+VSedsgov+QmeA/qvUUbBi17db9bv1lFIjK/qgvG2jOPZ/webK47opjOkxtvXytxpAHXdKSeN6Soi+ky59N+yjzWMzDC7LfGlpSkb+W9D4Xg3wFLJp9pdamrtcguz/kfx0QlLWeHvfZLT0vrBZkXjFuevvWa3FF9fgzoyeZBHb9pLwb7LBLmHfzZW/P4j0WPc1b2dhHt61KVgYLg2Nfrcu8twPIz0U21Agjyy4UgbK8mQl0KMuxi/tqu2ibZ0LBs9u0fqd3R+fTX9Iw4WO47oT1zogwZPkmR0KwD836kSArz6W7d/iVTtc3kX2tVfPtpYLknzMwIGK9b9pm9jqJ/abJvn5gfW2gmIunT9p1vJrT+G16ETeJivR9TfzKeHs/AGjxAL9Zi+gUaiIvGoQx1U+VJD1RuiJkWStTtBNveldPRfsgCFo2ePdbq0o7XxS7hVPtG0RphXu+6Ot5K/m8W2le1xyPwlkTVXiktONF/q5n3EyHC3qycwoebkfT60PK0dj7T+k5lP8Z3AenterPleKtLb4FVmTkomqqWKgpHr6qrF6ET2jM0rRprJfXBhhU9gePb4E0TL7nNEnqUG/cU4AXzftzxlJ7ZkjG2mTBH9295uzhgU3+hiN54GdHCCe0Z0NUEBLXiNMBsGmNvj46e2C+d95NpP+bWGogYAt9eZgMMcD3q09SNKrMZsHn02HVCfcvtFaYpe20CzOnNZPzals4rJ7RnQM3JGS2KnUSmJgZveLR65jc0mzFG45s+jGzZTKx1L+aBATCSTlmdWva4zFJS4gHHykFG4+Eof7YSzScJ//H4yj925vE5Pi0KideMqIFCAGTiHZ8WIzrjL2kX0ghYWMCT396rrb2Uq1L1pK1yfc/2/uY0U7NSWHaHCACl33zCYeGE9hykJMJf70uUFlIu8+QYRVRj3GgPLXszrXzokQwALFSPdpba2/U4+/3ocaKGS25+VeaZN1VOdj7ZM007dEJ7jiISYA69PX37Lw9HVWgdRvACI8y4L0GDvWGseyK62z6433uE4YKGmfBYnjaaxoCMn9b9NCshuOnXWvoSf6wB1zLMynK+fLJcvMV2K9OTPhepEf543RPa2qeJ1O8p8l3x+wZgkD5Nj9dOWQy7fUui9r8yaJiQ+4s/F4hSdTuf1U6NRhVGHCMBa8IjifYaMlSHlm3NVhcWvYhUTaa8VNYDtKTMR5Lbyr/z0DN/vdmC/WcL2PvY3i6w/2z1ROxK+s/A4D4Gu4mBkXjbvPWjxc7isUZ4YH97AK9Zq0ZOaN9a9F6ZLmumIxTNdvG0OkUO7Il6Z0upwPvQrmqdj1S9PSiSeKDzUT7KidHkMdj7KQPtNbNWK4sHaUwULdZf25tTmnFNyJtOH7+9qo3WYhWt20qlBYY101jBZhYm4wXRWhgYDxOmmUJPCJkCXKcx3CdxaLQqYSI+wjO5nGQrqx4ap/RtH13KkqtfjbVjPbjWCqJfTtOeg1dvI13zfI6YUy9MU1OZT5bKhh/ZTxtgEFmIQSzWYgUTQGCmA2HIVigekB7oSQlMtBIrSOKAyVe1jxRDmIjMJr/Ut+8vXolVVE2zUStGjKaEKLsRK8AmFXWvoAUQE0eVt3mQ9Ss0I2A0JswmpYLxOv0AK4kqwatHNj9WXFHa53xQ3kp21/Lg55vHNwlJMbzx2FVBidNWWu2RqH+392bsfWD++Cu9+GdACaRZtGCzBTmN7e0wJgpW+xKsze4yaQyYNpROAaxIl6oHdYFz1tN4mqs2CKhyAyzABD53HqZm9R8CRHf36ymDiWiW8UZCi3ke8IuKZMP5+w7T4q5cLOBE6XAKTT9j24QWSt2nYNufFdpX9FteCVGWTGNQCIgzicAcMZBywt2X4o+I08KsUGqhJ5KlGiWmNqw3Md4wi1mXIAX+AmpNvvHCLLnxBCLLjPgqJ3gEY+sl5fevV7BmMiXWgxG7wvqvYCQAiyfmeVaq8SKVYmfAVvfF5gbGi3p13jSLdKUUGYQf0vRSoEQTPT5iHkdPbaJ2C72eGcSrstKhE9rXk0IhXigvW0ovqhe9elKv9OI4d36cZHHtev0e8AF6v/WO6mRKrnLKKBiAxXpg0gJgGj8vAporKebg35VfZF3xyBWRYmz/+fYulDfNkiWzqQKvHapHPRGhr1QMQ+LEAJVWFCsYhqvNFM96UA5u7/AWQ4xWceKTJdPRB5rqzFV058naphke88q04uqZ8z59K+ZUuEDUK9xTpmTFoStxuxbAQZ47giFRpI6YuXOA9VKqJbOPBCuspyeIuvxUsJAAg1JRTGOiaEGs88PFJJmqUi4UeOqLRpSu/S6taJdoIsAITMu7neJ4H3f4uqZVfoBhhQxMXflbSq3qrEywAsMgy2CuUDV12DpGgS5Z6fwj3Q1y9V+kNtaDY5XDFSyeG8NHoov90rRsL4Lr68HDy88eH7aP9U+DwXb7MLi+vr4eHPn+4+DXdrvdDh63g8ft4CMXHgwG19uHwYABA7bbx8F2+3j9a7v9db3dPg4eB4PrwfXjdvswGMBgsP012G4ffm1/DQaDweOXHvnx+mG7fRwMBjBodSyT5OH6+tdDq+dkMBgMGDxut9uvPvd2u91u67t7fNw+djenBr+2v7ZbHrfbbXKdvHkLvx63D818eRxcb7fbY3Pnje9/Y1zIp129kaUJn6xhUccCg6OGr7dfC8V9/BFVsCKKJGqZj5qu5Evw/DuIcvC0V2oJXkNrrSx3gFLceV+uY7o3ueIW8VZW8GtaEU3bu4oHjCumyVPI76vKtnlrXdaVLBWLJjb8ViBK1dEw1dg8uxuRS1m+DkU9Vcb3oenlZYQ2+L197eaOh4WkZN9IxaoTG2XrptLiPg5HfIz9ekEth8/fZf2J9/T6FAq83bv1+HKM8SYbQVUSrWh3w4AN/cxrXwKCMJ6WfYqrqsM4ZXEyuvCEMp35w+x145NRHbdaBX6olRNaeIuyktulAiKtoPZ3AiOwt0ea+ejabVlB3Emnxw5QosDAGtuqvokqKtV0A2gTpoC8p8mQUXaGU+oD2JsbvNelx+sIsJWPWSEFYNBeYMQ8j/9aoX1j0lZPE8QCaCNORpjC3s0kQ2vW5jPLIYqUvW2Xl9QC0xsGN33rH7cf6zejvzudab19IawCXqR8ojUIBahxpccwHhKnsb5dzOX993zaywhtmiAwz5zEMIkhQAIlAtRSnSCJkv0qDgWQQiuW1lu1TUe4AG/Rbq2wp0ti0J71FP7rU7d5tVqCPIuXjiR17gc0SgN5EYG8z/woZwQLhkU0C0csKsIMn+EoT57WlXJXtTITdVqAcsdw9WoiidpWK8Gq5yxYC918IComADf3gARF9j0pUq62FxHaAoYvCIjk5hElVkBUvV9X1h3NksU74cVoJJSSUsL9SJb5zW1UEyWMFguwpUKj0NR/IL0AfCLyRIQxgdkM3uqs+JX4gEFgaJdyp5nF2gMp/PWGAZsBsGHAhgFsBpvBZiAM9ef1vkoEdf6pMSuEAbHfcbMZvPzhQIKMMM2fO3PE7M/WJJ1O5p6MoDkHRjQ/PP3KCOrPn+5rX7xYF6w+0yjToskEpbFVmwd1lSRltN5cr6626XfcxXcZoX1HbJTwGRYMKQ65WYRfNW9kzHpnZ+7exBslAPWref6qDYj6pSKeXub+/2Z3nnqu1Mexm0vPpsLRqfPs53ouNVcuwZbMVvVmltaENoz1pAxar58NVvafRw9kMwjHTP5GouqRrkfo2Bf2Q/LqLPu32LyV5hPhV/56WsCwGI5mPkQ5xXCELCWlLAFZKj2r5f35C/Cp8KnAr/zqKYriWa+OKaQZK+odHC9iDBZQuk/bJy8ktGnyMnRy2BJYirek4OX7P/jdM2naTZ5X333xgeHFe35aj59+5uWSIPChwq/8ymeYhRTU7CSRbNxsv8KvdpGOivmCIcR7Km1ZErQZOgv8RTrdBq1TycoSqT2Qx5V4YyUfGstPP9eUIrbZTfP0r05t7d21J+8LXcCqMSneMH3SUZ9CcJfxaXUyHeXZ87clwqRRixp+DzYD2Aymo7p4cARN69rNAKaZEWbJzAcqf5j5c8hHOSNAlrKUpWy8mVKqvYEmlhOETwVG+FBNR3lmhO9X4LNmmkwLIBxJSnlfwJBRPoL8xtNH0z3PpvOqds68XaDDO4h1EI/2YTXbbsOsNdngGP3gF5ZVNKJUwPFuut7rsOLTz/vU7EG+zDszKvlV5GfQhhlhvaMVsFmvQiaX0bQRC4iepXPSkdKoaFE7Fe+qDVnSM1i1VASH3lR7Y6lVy5o2MIybvZJSrPo21OfMIFvHT9KCYea/SixGwz4xPl9G0y4CKV7sqMuy1WSsqmixo2CMKh/+O7KGWGH7x9mi6n0rtt2ShQWg2u5KlOFBlN14fUv51NOiEO8e4tV52mS80AWvNzi7DQNvTAplxN2zT3woLX79YRYTVf6wqK6PfL/kvneNlEQaE9fsOG2aCTWnftVu3tpDT2oyJQU9WR8Dsxlwuto0zQzNIZbKerApUep179Eqdz7t60DB+E49X94WgHfYESvzwN4ePUXv8rT1DtI0M0xbJVcP6+BZu+MRrXmKP/XEpjFiPKxNhONvwCxlKcvG0d6XWNhXZkqvOl1eSGjleME7e8GHZd2y7YhNaGTjegkjTD/8WzMH2f7NzvObUpazdlXDWhwQqvVE025KdpHBo009yqaofG9RXEfDOM1eldW6TfCvcb8O4PcxfrM6YTIZR3k2Pn6KGDAaz3o9cbuEguXitxxHrcqXUs/nYTumEKFCZP2KGzwtLv7ZrXhWcp2wfPWc/SIrvwzvcVyacLV9NlSRlFJKCbAmhHhZzbKjYdZI3NCkVbyeUPzcY0EttiWzq/bPPm/Xxfe8Val9pftkHg/ev8/hKxM4XZblG4HB6qZPQnsh81iI7EU92Jol+85JWYxenFrn6+M80aORTXaTP1p0kFZrd+GytwwLqhLQoi9bM4QE6gqW9ZEenYUUmLqqx9bxkyJ5MypocEL7yrVISd5wN/ZzL4MJ98fLPG1mvD4pgT2uBpsBIv3uke/7urmfLI83oPt+xrFhvA+CHHOrhE9Ym75lveAvouoqeUPEPSe0r1ym4mVxavRynSv1JBHH6fgEQIoUGNGLFs01FelDP2ZBfHMwa3sSp/dK2G9VPhLAPNgMtWhc4LtSKvF6mvWqDOBCxRUQPh+VaP1SItV0NDvaNa82X2JGSveEaNozACowm4ce9PkrJzQZz1G26EnKUrLvKX3c0BGmoQG9U6Wi5gVdOt7jcxAtKF6sZSICGMaAMB4QVcn0iGtS77itfVs57EdttxYGkGI6Wqy//RYSPRvfebrZ6tKT/mZoD/nOpsftAYmRkIBVR+odnXn8ChNhxPOY3cIYgP9imlLuAP94zaust91Ea0Akveh1KevdfSuQYQ+quRagpnX5S1+Kgzw0y3e9lN22yLKOihyrUXbm8WtN+WpMFi+N35NF9aXZfykwPbFuhAEdAt7q2+uuxWFFUF9qz2zo7wPBxwgvA7NTxTlagZdMB7RbVvoHcKH+tK/WsejqSl7Jq2j/67UMpJTRMfdl96Kk3xPGwHqdSQDkt8/cR1UENpkCkp4EDXRo1lJKDSCO1KxfGeSVvAK4qePiy4fpdDl9VZ6zcebxGebHIoIZm6fprMs8mWbvTa616FXDMzUOwvhq8O2tYxUmWpXTGLjtS0mfWllvt4n5GHfC9mnm3deH1MVkst/m8YU07etG0EpJwu3TdPZUPI05XY4WVHDVLK7f3zyu7c4bfvXAGIu1QsYAd/3ZmrGXWTbHiiO0ptSN0d88l7Vv5KIHvTKP/1irS6J9UFXU65zNYjM++ZWVVrZf7kg6vGf47Wsr0BNBS/09L+jSGoGpK6IG4phbtbluOPDy3Sd1e6GX5rET2jc8PPF6mohbqrpOwnggQQTH/SnRRBMA2QtLRtVxkJro7bsLQ858Uc0X2Y3XnxhNOVdopeXT7HiNzdaGZb3f8yYBsNNR35O0F9S0L+0XOR1Bvl7sWq0gwpvjVKb3dconIGm/YVxXigBgnsdEK3v/3W+2GCuVKiYe9Cblk4+wMFkqTpUOe+Y5pVUM6NmrMvfrXgnthXzaV/aHd4OUN7rmTsHCKvaQ8sh+mLiJNITlKiwp+jCwpaktA91+gkEGbd/sEHRR2zF5X3zaLKecnWXernmmjfXkdTLDbRh4a5699PTTBGF4oTRveTyhtuoRT3pFO1PAf4u89VWm7Vjnjm/aeqdWxO8VYc1K1Gpnph2xjx+gpKnAME0VY7Mx6KUScZr2td55NU1EGbKkYEc+GkgZDEvvlEtsycg3lqo3oxtHqC1x20kUv+0ptihRC+LSg+iNfMhnJ7aWliDoaGy9unVpnfLxTwQW6j/LWr7H0/E7asEJ7Snc7MhxDRbLWBzn8q1rAr3VnHjrrbLPXC26dG8p8TRr2jYOepJJtZOxlxojL3Cp90ekvgtvES/KWfBKRMfOPH4javCGn6EExuzWcG8FyOOcu8a+Q4H93jsTaXLIg9RniC77Qp3D+322ebVg+lhOOjKrD057lByh7vT14pjV6xtaO6E9pncO/23Q94jfzc81lpMjZs4t4msvXrMi8Qn/BA+3bjtHZVon8GhYMCMFBa1pRgnpdWfd4PUE6h0ZxxEYBDR5xaeouNdzn/ZCQjt6SVyxAi+u20M/2SrqWJz1Tn19/tjxIr2gNyyNAKQwAtPytqSydQfstsKvMCjAtFfcLSRTJtOOBng8LBjW88ocsT1CRrPsNldAeToq7nb5vGF0nVAO3vvx9vv9wlmbXR+PWiDFPCC73MCWAtDdtNhofYINWewm7rC9hc1bWbqr1vAWaNW80WO8VjEY7+629o/4MbhQIGr0tURYs0iuyhIQn1E05XilVqsLLqczDOQ9IcGuaZS8w5BNKxas+iftslR8kfL7/bM3j2UUQHQlr67euCVnHr9ly7z4oG4zfeMBGgGkQDHMjgaidm5vfhN+yn679O6g+Qz6UQYCVNXevCzaM4/tRGwyxKSzysjFGUuMxta2g0hjsOvBeFy9DmgLZx6/Yd++DM8VFVTURMfCAJkRmGp+ROb3ts3ivxvzmTq7+jVdkvfFjOsNiB2sgK2bnKt0v81tLVqsYlwRrew/XY2wLVHvsNNalPZqRWBGcJy5onS9fF7bt+PXi2RUrYK9FrWn22fsA6aLBZ8JbFhKokV60VdTAVXEms1Dq5e17XtnUZWAgJY98A38tyi72vYWYNg0BXLF25pS/ztYqt0Sd2qtN73aRnAhoZ294dP+N2gqWYR5z6coDxSm/kySstzAGi5KNGjAUvnjYdJyBMYs277Vg36t4/YCUeWgy0Ij7S+g2QRM9Pb8+XcLpW22Rp6KHjvz+A34b4T3kkZlnkGPnR8YuWHYn+rj2jJr/X7b34eTjiSl9ICqxdp5gbd9Hc5oCf8eWMbHPKZfAF4SAyWKZpdP73Gh6PHwjZDMzSPLO3aR5eWp+s96kbSBKMsy/EzeRg4smtFFq5bHkMpg17CoTfO49czVbTYLw1logbA941v5qU6DsiNau4F+7v+8hf8A9LQOi2jAXkkp3whoGxc9fmv4XkZv02RfziJ+AzOzGYhjnIxNmteUQJxFH48Ee1MsqEsWRIkK4huPwLSsajxa77ZT01y2Haaz6yphOukoU6tDwmxfNPz2rSdyzPrw+t6xwJUzj48ZKs9CH0vpRbLeJTUAsqcq0Tc0be0WimgB2sw/MX+SzAguWntsBOARtT9nu1h69KTZsNZilsorsbfx6N+uXI+08Btn/FiL7TjWebPC39cJhCu4fqNCzW0YeAsvDdO1ULAIniJDChEWw6M9uATgraQExupz88dD314wWytqWRivejAL9EQIdB4DlWlT6dx2eNN2tHNQjxZYaPJR/Vg7C/gBlSavtwe4DQNv2Smv8jQ+7PZBmnrcTUZ1JGgzETuTyPBZrnKPy3a8MICdibXsATd2LgwT6rK/FouDNGv0JOnmnuWGwYZBuRvrt8R6UttpBzNGQfbGDOoXsRvbi+DX4NUHD9uHX4OH7Xb7cN388vrX45GvPwyut9vtdvv4+Ok7eLy+fvj1uL0YHq5/bbfbJHlIkrYv++uh/dt9bP7b/rpu7ZzJ4PrxMXnoaIAft9tfD9tB/W6TE4c9Jtvtdvs4qN9C8uaMv37Y9giXMo9fatpFOsOIOvRhmsjU8UDITBjAqprb8BMGp55hxOTyFaY3HfSt11XrKR+rEM3ArtuLHscxMJp0RMzqQaVqJ8Qzo1OHFQD39eZOKX5p+brGJpR9UrSXEtrizTd64P1dXYuSYx3Ow2RcO6Z6sSL4hNOlwpgLU1cYQM/8ytB6Q93Wqdf+uZ4v/GGmFWxarbeK1iw7G2FtUt7xwNOCYe2a3dR5siVQ5q92OBc3Tmhf4yUfSGBgOmoGz4C+hokgfHt6Z6KJFCgFfKYJXQxWccneXcIHwlgjw3avqkzrmvbXnad03THjusXsh/73ujv+c/0vg6QhRzi20EgBVbPGmZ1PC64/7VlYvxTaeV5UWVHV1U0CVOadmC3zWfNa0mT6yQqjNBEXJqoeNpVcHi23GBCtbx5ag85VAeBXrcmsnQ26rF57aid9tCrncMmoZ1CAX72RNFv3asPApYjdXlp0Kl6YbJeA8YFQyjDQR4Z/gQ/YIEhIss/U2ekg0av4ki8mp6idgrx1Ut0OSHrvmUGlaYqIWvI6V7qQV2lH9cfKezbax+yrHcpGvFcLfxW+viXn0741h18JjOY+bgIIFWimReXPjqzMw2oNeCvrfbJ2RYXFP7+OZ4G7wkKjFNOWfdD2M0jaY9Xon0GbS4K3wIZJ5xmv8iwv33rAHIaMXunVJ/ta90DlXkjTvnI6UjkR2dWT6lBhvAgXxwZ/V67m8VmOgXjxuE6UPWlMtWtamL33FH/7eeCdelVfWAs0uvS7D//J8x8yxxbHCBECgInTtHuL7qU0Tkmeur8L0AU6iY/tnTPi66X+Xll33JOvvB2Hboxv2dQsdFOGFlVGmMbsOHbP0bpMk/qQmjr7HrzojRobUyowaRHlOKE9ah6/LNye1H7JEdLp8fqLxaF6AgIyoCTNsvvuu4t0RyTWaetM0Z7Qljw5M2mG3674rpcK9AzAOzbW65JsWqTx3qeI2fWVfuk/ASImqpZOaPdT4aTT4UMJcXy8bEIMeepM/QkfSU1Hit2GhLjw4mnXT5x31tNJZ0WHJdSmzQ0v0X+DRs8xbrvAd6MA9RtqfrE3scTOVU3qfNrs3VgPVpdnEvvWQvv79KL57qraFGcsJWX+qVrWOJrs6UzTCt196+/ONK0y3TLBtpemnc0XaDmN6SJ4NtAK7OkelRPEKk00vBdgGniA7Etv3ssEouwrGbFRit6tkO/avo3NIpTnqZtPSUO6xsgUIIoSIyedW0EjuqJPtcLrx2KzMAqUSLpZwcazyKbhvB7rI5hufIqpd4Z5Zrl0r6dvr2lfNYInpMrg3GxAXVvhEX3WfNFJCXpy42HX4/ISO55z4/OXoy5jDjva5bNIs7Dp+HE0EBXHe4v3jAiTcpr2uUX3ynUKV7/nu/ai74aG/fqQsApsFH7GWZxNATW9B2851E86vkNN2yGjfacqwbSWElsaDTpZQietHeI5K9UI5JGkz5W8kle1gXU6k7sBmEJ0rK353+jTvkbGQNpmyN/XSTVlSzyaqOndZ9RkmMWgE93ssRSm+4x/Z5rW65h/o7Wzq+VEe7OpAsJPN3Q5btAqxjsGaHGkCvERdtWxpzXtAKAICBepE9oDj+GFR1Il/DM4n4Ri2EyDTxZ73yRaMcMDr2y9i13XvmFnUtW5gbX0moSAmY4my3YLF8JpDGmwAopjxpdn9037zqiZursfKW6c0B6dZosn0Rll77cEblqySmGE/xm/1iuDzGvMSiUR3XPA5PQTm/bi6lbB+L/rFSBuvGnLdWEmBt5J3Z1dSLMMVw2/ah9WxD/VCV7npdY73+yMXSv1hgGxKlfV52q7V6WdewCBnC5D2XktY9JToW0xF1ayXK4fwgCYl6AZt+mMjy3AwAKLY0tkWZZ6L7PRe/Pr6m2j8O81j19KWmMpLdVZOmktImgoVDP1iZpuPTPUbIzalKBGnbeXLmVn1RVy3GENwHLWXmxdKFAyARZDFbccPltIMV+s63zOcaNWLhs/enaycOLfR2CLnmF6EEK+jKYtX4UgSl2WZVkqYMS75vGSBeCRAt5nLE/JcsrcvwclNKBM10m5SHRVdKVFl/x0//5uTWYnPtEYtQTuYlBf7w3+fEn4/e96GZ/UoTbYR01OL6EDD9BX/4b+9PvL7IU0rdq8fF2BAUTm0ew8fef1i1pfZzfcJ5/ZBB9m3iLzFjeAIQjjdNr1zpthZ90MZKfMCy2axw3F4aQExWawGbRrITzZStUxTzRkLWtzjuXk3Vt9rwXf32YeD16atCEUlVElZ+bw7gCvDBR86s2bUlW3i3VjKBVB90bQKOtLc9oX07c9qd3Coknz6JLJY8uLTWA2g/r0/rEixRXsKs7VyZrqa+uBXgyZJrET2sYYfpX/iEGO64TjWc15aprxTzuiS1g11ZD6MhHC7tzOsMvb7qgo21Otj7pcyv0pj9q+0XrXk1ifLP40APkC4j7kaf/HH7tyNF2c/xpNbWxqKaX8zLCqmtDLA0q8S8QIh52ded7lbXdneW/aHnPleQcuw5tI19PpP3X0YnHSqd14QGYhzXogtBfyaV+NWADsUrXmXN0RmCXkXzM79UQYQTcNcS6DjtuItUm2b++zffnWY8ua9sB4O+rTUkIczBXv7iSzHmRK/H6IndDuhuSVeewzZLGuYwRn1A6JEEhN+XVdoEoILiCxWYe6tlO0aB8HZmrULk3qtdx8wwT+sGAYn/Bp9YFlMn5/N2+5RPai2uxCFVFGvXb5di3dP6A5P8+6Fa33nTV7kT//U9AtSlZgSmLknri2XX+51LLcVSeat+eFmjHd6t02zFOBqPrOZHnfCxai/3GhqfAyLaqv5EQGjfd3ptjeiNnVJ3s0p+uy1LXno1NF0P3Wye425tmgJz7t7yWAyAEZyKurtjnTSnlTLwjVEVvNmmQQ1TsWTpjQe59Aofrg0f65XT6zQWk9qRVQnGFIGgAvu702n9MEiQYvU9ZDzxBGzMKul9R1ZxsGus1WtZjyGUxK4PccGBPGRK3yzdRrd90z4khzEG8p6z0DvEuj4wFSdBuZ75vQvpzB2mg89D9bzthNC5vrEYC3+HrLbpV5XILddtqPRfu1pLVnHi8nwQr5S9EkwBatMoKLzAtWenYyPKH0k/Vwmu/DeqC9i/ZC/e5C+2qXshQhYVw2NRfvmscDcrUndvtMdcU0zDzUE29yPus6FpWIXsps2mIgSpXRc7ug3X7rHmaXljgikHpmYENdL2HeORk9UbMXE9o4eWOMskSMFWDOqaUdASVL8jj4jJEVF+EqEvPav+atJtf9wazLk7fbDGF4NTjcF9dqwUndlVAA+NXb9pd6alf4TvBx0LAxWie0T8bHK5vLCDP267coOLMLnEShyD5l2S5gYT12+33EqL9Ca7rV4e2Zx1aJazK6ih7IzfXMTAGqI1pUH2qJzbualr7wC1yojPH6JR/IgdXkn1NaX8u1RX2SEiJNhJnGgApHCnvbecOl7iRL3/bkvv+5XgFXHQltme5ySfaYsE0Ot4WcNPs3tjd0IFwuevx6l494aur+fsrHjABPKDaDzWfYT6O1BpWtqEnmvei2a1rq7vSh1+mtm/Y07aAua4i6uV9LnicsTxU1lwfWrjD8GFwoEGVeGS7ju5L8BmAt3k35iLqP8urTQd//Hj3Q/+zXU9V59Hhc8ddjUoIedLTGhCHF9LRnZf9hAJvtzgU+sb44oX0jvPFS3Mxq31NlvH7fwRQ1NUGeM8o/07BycPFXs+5n9LhNaqvlLJgvqnFHd2riJ517DNd+Zeog0x9zZn6QeSwP8q1r8W4g6ve1V/ulkJF9IlsjbiNl1WXjDF3FuvSk7MdNq1W6qDrje32Ss+Pm8VwB0Rl30C/b+TJljPnLlazk/ikIcK6iLFitVqvVZ6oWVtVMqukl6X9EZ3yMk27VQpvmSJd8pOa5g/sWFpCmTW/7fho+f1JoXy/C08LqVNsPzZLG4vzU0r1aleVFi8GN6UrTjrtVC+0FolKp8DsjviwBWyd1/GPVTjkjGOgzdGmfgscXMo+Ll8WhOjMhRtSsL+bcBfkLs7Wue72squ2lT9vibXdL3RIYYRD+AuyxcpuFRqn9Sz/l2vbrZV1G0w5frmTS6LmvffG0aJ4WAANQfj6mka7H4+l4fMGB3XRmHkeiQ0qUG7+9+TvolK3/93IulvM14C3FkV1bCwlX9aaoqTg1y/zUCe1LxC/7/nriXlX3C6OBqXi3MM+vKx2rQEopP1XUPV4s4sUlWwYndLZjwHSowLwWd+JMVac7IJVCqQ3A7AjdjP1PIwc7ttxTi+iwcEL7Gm84eL+zeq/lGWZvxRDQJhwzFp9JgPaTGfHIZO1LR8Z4PLm6kkFHxWcDMO8FRB48xuVyUU/AU3q/iPo0Ay6U8tm8fHNzePSY1x+/a7b6VS11N3F0V35mL3U0i6BLisS3bpq/HQv2DKYdxAyspxtn1K+OdM2bjNfTNFnW99IPVopvJLSv1YXG2+2140yTLBf3GSXiE3VRyq8MX9+M+yH89SVR9h66S/us0thr+PmGR/o7eeM1cSAUwHB9gxPaj9oyzxHw+1dFwx/xrqatKx1HyeimVNp8xt5aXHpgi840re22D1F7CaXbyghM1hHxZZoQSzFXQGZOvPXVUf/scIIt+iS0l/JpX/phZr5d+36mz9W0BaBK6SlU+Ql1mV4FUl60y/ews2zqPZ2GOtuLHi9W5XxedrW1PCnjYJn9CxCK8qvPpZ3QvsZL7SgWqRjuvP8zUzFaKpl+jqz85mEulsvrS46sWHd04lG3jY9bXWwmncYAfytvAJBxjvFV8lNwGfNYvzE1KpPsZPl978/4AGLORJB9IqDgKUJ10dBQ1tdW8C3edopY5OuOSEI2cnxtwzGc2VjmNNGkckL7np6F0pZPLZHeFabN9RDAKEtWfo5uxSYx64sObXfVhp3G09q7bSmMvk+mHQVtt3Jd7tIP59jq5mRFlO6T1F6qP+1bum+vMd5Nkg1qI0sEoVCfktlUKiGDSw5sSGf1V+a+w/tusQtAuSq9uOzMAy/LpjtTCxbEb2cev0J+2pB8lxpxXN0BapVy46WfWblHy85W0qMLeFdtQTotrrCt7zlOROf50ewM62BYnZLvgTOP34idnIBfvWser0WdGY+b/z4+0Wt7rYvpfmQu9LQGy2vR+JbCsBlcgJn067GKTa9e0qX205Zdiv0Z0BouWhTe0/ZbtsUw19gIkYzdWPdV0yYnAwbv+rQbkX/Nfmnajl6yIqqzOJTt0j722szT1i/3e/RWT5zQftRQekcRvyeR11/dUR6PFOjJBWW2uw4D96LDtce2bigO7zof63Nckb62aflz5vE7OuldiTTiq1tFFKAuudW5O7Nw1GWetmw9EBV/D1KIUb+Knr6B0J625y4mS5dcbCt62cRAbfihMKfMuYET2tf271eVQzupyUuu+Z+OaOrXGkEDWLsfzJ0pW3/U/GL/e2v5fFMaO+ihPJ5TNHOaR6dfS9U3SPmcgz733jmNwMA0DsKbsP4BAyWkWeaBnI4mS2UnpZ4g2LWTamp7pIDf22gtYFVHDco6fiBYoZZMSpDaSzPIPBvOFegJwohVVJljrQfLPjLxn+Ov/iQahEv5tCdW/vU500T9UJm1TMtpghmpsCynCcYvyxIYUQIizpnUBkKZrZoxiHfbnMJstbVrvVoRWJZlXXsUiXJFCioXKZbSZuEqVLY0EsjFdKVXaTUvj+xA3fWO7BfOEci1E9o2zePp+z7tpic9CJ/5tOdZ7CZL4xJYAvEGqjRN9zawYVQbx1K8GkFL4UE49iDDQzUGzZCUVQyMyGyJug1jYtH4BiMTN+fJjoQZND8UpyeZ82k/aB6flUHz+jZJztVYZZYEmo3K67kzhiwBRkYBglyUk0AAQfCCQNgTVSCjfWGBvJJCAfEqCyQIZJaFwDrGPmlVIeVVGocLGR5ZBWUfBfLrWnTzMePw79C0p9a58fsDNuifpj2zLY6+opzPGOgCiGAdxqsSQOid5GugZLXaWcW6ESyzWulFmFm4B5bb0mggilarcYThvvRWM4FIYWnKZlqGZbmN9c1CmyPFhb3cdHpOei08YxXVKToIvr+euBDdzKkRe6NVVYApj2layfIHObjqOjQCRF4RYJaQZQbtsWAGCAqDN5/UKrB57t0KKNLYI05CI0yZCqAuG6skYoWgKBRGkIWJngi4DnyiiSgqs1xUhMfiTb3UtNEZXH+ni11qeoTJmElJGu/p6L5p19r/+S3v6vf1yyF+Gj7x/qag72EfnxfwDgs/UoQ3cTos5oplXvh4sEgphqOcu3usmqJ+M9g0hWO7sMtvH2A5wUyJEyCcxrDQE+YAUQ7j//CMUOJ3fmPA/Hf9e4CYlIFJxquPWIr9dljfOyRtEnSWiCkkmQ/r8UJPYDz8jhSOV9tLXCVNTphdwT6X8bR0Vv6zlMTV9dMca8i8vju6u03d6aIl+2Ahv+hTbcPXvfle+FP3ydHniirwF2BDCIkJwpGKFulIQbSQ33E0LtTLR3zMdB6u5y982t6ZcOKTWSotvadmvtbTyuLpDlNeWgHWs3hYvP1OKHt/wz2M8pG8p/67JB/lwOjJWS+GFAyLYTEkttzHYLkfyVLWe/zgntgC3N/cM8rhpswLhsXdLcOC9c4Zrfz1s07t7+SKxxWBD5W/Fph6ZoU+Fez+9eynd8+5oNmyMs+z0Sy2c5WqCnIUFcvvOLcuo2mjdXlqbdcv10k9eU5ScjUoD1TYZa1j62lJmTNClkorXU/eYpgR3uAdeD0a6QF6Bj5UmJc5/3oi+WsQRhgBZrwWBmEQRlB/BBjquVj/0xwYdkaY2tD7PRCYeiIKIwyI59PU1B+YDfxajyszrn4Pnhm+A9gMNoM31lIjfu9cvK/CvwzzsxH7J36STmGEEX7VDKZBcJTJNQDCXadyG7IiWqRxVIXxd9W038A8lsKPgLyIyJv8T/0CpgVrEOFoUYE/LNbAeC0w42GygcFm0Phg1xhgwwBEWLt9Qyig8pt1vDmrGa/HQOVXZkyFX/lUtbQYhM/6YDkWZrx+zxkyooUZd1KriN3vxdmXNU9fetfXM/Wa8cr323/dwLgyov6fD5U/rAe3VrO1rh0CTAfPTrQZHJzQp/Irf1hUPs3m11HOKI/RjdIeKS1LZT20PCP0owFkKUukh8XTM7N8sk3qGNKrENJRs996HbZB+LGaNthPxSOz0XzfToRv3XEjNc2KD/X6EC2Go0W0IJo1KqjWQ+FIWc969dTxdmx3z6ec9bChX/nsKD4qmvXGr+oYyk4aiioshhCnsSa/uSdrruNXe3qQyofmVJUf5aPFMNYoSGPAetF6SvEq+mL3sVR7lNrCPjM7joQRuwnHRtX7xtdpAy2NndB+aMQCw7hq5v/BQg6ZT2XGDIu1MFOKYcGwGNZ/Hz9bIgyC3X+AYdx0RavCgmZysx4PM39IAcMR+c09ReUPiyEj8lHOKH+qB1EnTWewZaMdnk9I2c+UZ5rNe5dQs+p9jylNTr0Pe++E9oNCm727/Ab9m0mB6Upor9h2+abCuH9C+/4CqSenjtF5rx76QhsGTm5Ue3/bnZnRO3Rl0utO62T7uMnn60PdM5XwHZgr3q1C0D2cSh3e8fW3FoDvOdZn1ZRa0FcWAu2ElpN7XoL3O9qp/pXp2M6kNu9yPeB3HzXtlxcj+6RwHxRyvkid0J7E/H0yxpTe8SmUnWmsbukABj9qt/i5o1a7u8EYlEKjFkgpg0BitYwi/ZcKrf8lf2LUP00rO7QzO7Vgxc8kEc7N5j3jOaIC7FIBxXRZ+ivN/aKsotlfKrQn1ei75nGOw9MiV3bbU3r0F47pqHHhIuxtrURiyRBPj+4IVfhXCq0VJ3za4n3zuDC9M4/PLiKwOgUstmasSGUqA8Cm9eJvNdgUq9P0pZWmU51a0KmG3dcBXf9gX3/h4JoHjtxfskKK03YRsFr5d6gqQEdXESFT0sniloTpd3uWC+Vpx8e1qZ69m4RNs9/bvk2SgOwcwbVKGMT8360Uvwc1sZsw5S7NG6ykmKs0W0kBLzZDpRlGmFIKI0ypZ1DvQY4qIPOsEkawiqoVyGWegAjjgBUQgEF7UmBe70zuZ572jOKK7FTePDqw9prytKd/fT9cRtO2EB/pGTTmrNcdMi/HvhxYkW1LkWGyclXSZDGsAWbcAPPVqiF2s1e1ZXJjsnJVBiIrV0LDarUSKYC/WoXKqumqzPZELBllGSa7XaN+VpZewGr+UziOv5wRvBs+s5G8T1hMP9CnPRHdWJxjkPVueqkzw0UrZkG0KMeeX4JvQAVSHlhzU/z03sAs2LXXvb+uJfFeqCCA0IP5DFId1Q0FK4hFKGLwwnRsANQcrYtx/RY8qjBIWQm52P5Ujss3vNaTct2zitM/H4iK3k9iFN3WE3RhWpyd6CtDJvrA+x+H4ynU/SE9bMFdltWbnsyr4IkxcAPkKJP8W1PRrn3ANAcnNZWPRfz773qX9/D5baYw36zlG15vL/O04l1bLucHtU64jNCK4pSm/Xnwzu6iK4N4xSRfU0moxp65ixcxDaeMhTWej49YrsqdOjDjZhqWZQm3QDLXotyWQgPjCFJWpGAT3cRQJma7LdeNSVOF23JLqrblW2PfR1p4874rMjrpYcmiiUMgn4jdvi8uw1xh5l8zrqverf/6TJU1XgdGzPMNhL+vTQYhGO1RCSkMeBgW0RozGa83j83UXDd+qvVgPpPTBJVivbr74LrCCI0OE8HYGyXRMBPeeJ1SQGGiYRGRATdJ5ldv5mTzH2kzn+4Kwl1t85EuVbQPP+nvWpR8EaH1Ts2E6n36mFH/2hSe69MubIlC3bCqp8iyiX6sNCBLlrUtUqasf3kAwermVitgFQGo7D6Z3nCTeRDGgC5lKT287LbKPJQOK1ZEVWZEySKo1iKfzzIYldH6bVrLHlZEfa3aROdxuKp1AyjuAsNmwDSWy1lNHvX9sL0AHgcPx3/5cP343vd/XQ+2fcPgupPTJh8diYeHD972Q++G+vH6/bH+dc3RER1wvd1ut7+S62Sw3W6TX9ttsr3e/tpuH5Lr7/jA//NSiucoerjr7pxQVEcbk+K4vZF/25M5Uz3JUkFNPbcnoGNH3GIBz3oWPKxXE7qAZ1/emqas7SxVs1/t2bJ2KrSmANlR7tS0BmZ6UzLzqYy+p4jy0UQYLcs88xuCAxgetDVt+LKOxjLjGLT14O6eYmm9IMtqQps1KPUtbbyLFFdYdYJfPKrerULQE/3H82X2acp5tpl/3pH5XEd/M8qcYkgRkWf+epowXo//Gxzy++WjfwEY1DRrpia62lxjNtf7iVqTcNSTespo8d9gU3+HDYPNQDynmdowqCm2hGkIs15Yv8P6/8WQgvVmwGZQc0EBbAYCM4WM3wPBjhHtPGFvTlIzzvHEstbcX0M/d8Ho1M503o3Ose5FiyFZtuPTSafJze0iLRYpxPaepPx7hfZkRVRTg2M96zVUXzUtzEjC/Q0QGqYj8mK497iGB65XTXdU+TDMfO7KvBjelHkWMgJmPpU/LOojhmT4lT/MwsyP5C1VOFpUNTmVT1WzLe1Pu+MSNM89p5oEztRZmIY2sdEBzc/8cNQsb0+EkeYzbqURMK+tLDOuyOB2eFMC8v7mSSWXb4Y7bocFDIsI8tEiykcAqs5e1fRwTxy0T5xtNjxWNSWXsmetoi5UxnhCU6YZv2taxQFsrp/PDoShZvo0L2lCjy6wjTw1c+vVVDnk3Ox0jX8WKjGIZ4yiO9n3a/6qYVHTWDVrEA2r1dPn6xchl5ph8okPq2FSfSJXFC+fsGFm3ZuhAE29xXPSrQSWz+tdDimzkJ5WWlmvCa42XHQa8vOSRbJElmpPFod3KGIvjBsc/qCmfZ+MsUHD6PsiKPh8/pkDns9mjm72abgPi6IZD4u3N+mbzbVh81BPM+TTyt84YiH4w2JYADU9aOVXfqT0e26kpfb1PrP6NY/3kQJh21CKWu/ZPx2c0J6cNiGGY0XdgZnGts5THJ1Q1jt/lu2OPKT03NtIXs9na1r3kTKlm7lOaDuGXlQG7Vb3NjwNgRGZG0ontA79gc5Hyo2CE1oHB4f+4H+4IeiXnpVXV1fyKnAj4YTWoSdQJINrfe0G4m/G/3RD0C+UjPCy0A2E07QO/cEi59aNwt8MF4jqHaziwn21HZzQOnwN6Ui6PK0zjx16A30ls4kbBie0Dv3BZCBCVOoGwpnHDj1BVK32fzo4TevQA9Qb94ZuIJzQOvQF80pbm2a+GwlnHjv0BFYh3NY8J7QOvUJaELltPn81XBljzxCxIJg7qXU+rUNfoKs7JDOX8nFC69AXLPCsWPmZGwkntA69gb2dg4seO6F16I9LqypkdedGwgmtQ0+gViJUpdtO+1fDpXz6iABXxug0rUNvXNrmP4e/Fy5P2zcdaxBGzN1IOKF16AlWWlIyy111hRNah75Ageplu3YH59P+1XBp2r8aLnrs4OA0rYODgxNaBwcHJ7QOfxkC64TW4WKwEnQU1f/QEAQWHbndeR+D+TmP4lI+3x+lgFnT4j7NVhZf6Rlol6v9CDaeE9qWoBcLN5/egTKw0hOANDOEmafDuSLwqYwwyx8su9bb/9n8WErOE7705p5Rzk1JDtzcxwOnadvCrOXzybKfU9PioQFZ5qMcRvmIvIjkfebfeQhgJgCbCGGNB0gsw2wl55OFsp4F8MCCZ2n+eGd2Ww9sCeSxvY2Ubj5ecIcXDYvKHxasBUaYMcMMMNNiDeJtM1OXyFJyP8q5uR0ykvc3ZV4Mb+6B0SyEEbMQiv8GwodhApsB4jdcG9gMxM6GFQZxwsQVGIEBNgM2DKh/2ivTa8NmUH8kMsiMSOqzZb78QWvZn87TpkW7mjaNu5Eqi4dWWA/raWU9jbJHhCId5QCjHChqiuIChllYAJVZyntGi2F9EMnBF4URYMTT7MQgYGXDVW0YE1Xw+zrz0iyMrSqDVZAplrPmOwjAMK4OzuBXhAUV4K+FXx26eKJx84RB7L6LACOM2F98fzuNVyiaY14+9O7eDftz7L/3dLnmhM1xyzzZ3cN0lI/y0fFlWJYgKev/QjMmqhc4uOGWaH9cfkO9ar/qdmTxnNC2hEOufK0gqueVTwX+EAoqf8goH+WM8mI36fzDH8yzpTm7ZThiMYTRzGdIUeFD5a8F+KzHsGZchRlG1L+o9tfb/9Wc0694se4fzvrz4Ff4Vf3XsKiY59lOePzKryDDS2+olaO3NwKpP6k/Q89WBH7lD5MSghVyOt1KwUrPMrWcmTIaFgBDRnkxhGI4kvcFEfK28it8GDZVj0Myf0gxpGjYzuO93Xm46NSfP92M9/Kop38cfnzs5xdXsK55WP+F9kDmajnaY71bs/11LWD4NcN+5Q+bmVe84tpPBGFB5dczdVjAMBnXRxUwLIZF/X2GkPlDGOUjSehHebPY12rywKN8Ptd2kgRopGfZ2+PS09LTdONiRsOR2p1b5zceWnpoWaquLujghPaEfVxljV5xb8PBoQ9C6+Dg8DG44goHBye0Dg4OTmgdHByc0Do4OKF1cHBwQuvg4OCE1sHBCa2Dg4MTWgcHBye0Dg5OaB0cHJzQOjg4OKF1cHBC6+Dg4ITWwcHBCa2DgxNaBwcHJ7QODg5OaB0c/gr8/wEScxwPufe0MwAAAABJRU5ErkJggg=="></figure>
+<div class="c l1"><b></b><div><p class="en" lang="en">Note: (1) Diagonal length of full court = 14.723m<br>(2) Court as shown above can be used for both singles and doubles play<br>(3) ** Optional testing marks as shown in Diagram B.</p><p class="zh">注：（1）全场对角线长14.723米；（2）上图场地可用于单打和双打；（3）** 可选的球速测试标记见图B。</p></div></div>
+<h2 id="s2">2. <span class="en">SHUTTLE</span> <span class="zh">羽毛球</span></h2>
+<div class="c l1" id="r2.1"><b>2.1.</b><div><p class="en" lang="en">The shuttle shall be made of natural and / or synthetic materials. From whatever material the shuttle is made, the flight characteristics generally shall be similar to those produced by a natural feathered shuttle with a cork base covered by a thin layer of leather.</p><p class="zh">球可用天然材料、合成材料或两者制成。无论何种材料，飞行性能应与软木球托包裹薄皮的天然羽毛球相似。</p></div></div>
+<div class="c l1" id="r2.2"><b>2.2.</b><div><p class="en" lang="en">Feathered Shuttle</p><p class="zh">羽毛球（天然羽毛）</p></div></div>
+<div class="c l2" id="r2.2.1"><b>2.2.1.</b><div><p class="en" lang="en">The shuttle shall have 16 feathers fixed in the base.</p><p class="zh">球应有16根羽毛固定在球托上。</p></div></div>
+<div class="c l2" id="r2.2.2"><b>2.2.2.</b><div><p class="en" lang="en">The feathers shall have a uniform length between 62 mm to 70 mm when measured from the tip to the top of the base.</p><p class="zh">羽毛从顶端到球托上部的长度应一致，为62至70毫米。</p></div></div>
+<div class="c l2" id="r2.2.3"><b>2.2.3.</b><div><p class="en" lang="en">The tips of the feathers shall lie on a circle with a diameter from 58 mm to 68 mm.</p><p class="zh">羽毛顶端围成的圆直径为58至68毫米。</p></div></div>
+<div class="c l2" id="r2.2.4"><b>2.2.4.</b><div><p class="en" lang="en">The feathers shall be fastened firmly with thread or other suitable material.</p><p class="zh">羽毛应用线或其他适宜材料扎牢。</p></div></div>
+<div class="c l2" id="r2.2.5"><b>2.2.5.</b><div><p class="en" lang="en">The base shall be 25 mm to 28 mm in diameter and rounded on the bottom.</p><p class="zh">球托直径25至28毫米，底部为圆形。</p></div></div>
+<div class="c l2" id="r2.2.6"><b>2.2.6.</b><div><p class="en" lang="en">The shuttle shall weigh from 4.74 to 5.50 grams.</p><p class="zh">球重4.74至5.50克。</p></div></div>
+<div class="c l1" id="r2.3"><b>2.3.</b><div><p class="en" lang="en">Non-Feathered Shuttle</p><p class="zh">非羽毛制球</p></div></div>
+<div class="c l2" id="r2.3.1"><b>2.3.1.</b><div><p class="en" lang="en">The skirt, or simulation of feathers in synthetic materials, shall replace natural feathers.</p><p class="zh">用合成材料制成的裙状或仿羽毛状物代替天然羽毛。</p></div></div>
+<div class="c l2" id="r2.3.2"><b>2.3.2.</b><div><p class="en" lang="en">The base shall be as described in Law 2.2.5.</p><p class="zh">球托同规则2.2.5。</p></div></div>
+<div class="c l2" id="r2.3.3"><b>2.3.3.</b><div><p class="en" lang="en">Measurements and weight shall be as in Laws 2.2.2, 2.2.3 and 2.2.6. However, because of the difference in the specific gravity and other properties of synthetic materials in comparison with feathers, a variation of up to 10 per cent shall be acceptable.</p><p class="zh">尺寸和重量同规则2.2.2、2.2.3和2.2.6。但因合成材料与羽毛的比重等性能不同，允许最多10%的误差。</p></div></div>
+<div class="c l1" id="r2.4"><b>2.4.</b><div><p class="en" lang="en">Subject to there being no variation in the general design, speed and flight of the shuttle, modifications in the above specifications may be made with the approval of the Member Association concerned, in places where atmospheric conditions due to either altitude or climate make the standard shuttle unsuitable.</p><p class="zh">在球的总体设计、速度和飞行性能不变的前提下，因海拔或气候条件使标准球不适用时，经有关会员协会批准，可调整上述标准。</p></div></div>
+<h2 id="s3">3. <span class="en">TESTING A SHUTTLE FOR SPEED</span> <span class="zh">球速测试</span></h2>
+<div class="c l1" id="r3.1"><b>3.1.</b><div><p class="en" lang="en">To test a shuttle, a player shall use a full underhand stroke which makes contact with the shuttle over the back boundary line. The shuttle shall be hit at an upward angle and in a direction parallel to the side lines.</p><p class="zh">测试球速时，球员在端线上方击球，用低手向前上方全力击出，球的飞行方向与边线平行。</p></div></div>
+<div class="c l1" id="r3.2"><b>3.2.</b><div><p class="en" lang="en">A shuttle of correct speed will land not less than 530 mm and not more than 990 mm short of the other back boundary line as in Diagram B.</p><p class="zh">速度合格的球，落点应在距对面端线530至990毫米之间（图B）。</p></div></div>
+<figure><img alt="DIAGRAM B" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA7QAAAGoCAAAAABTJ/a7AAAJL0lEQVR42u3d23baSBBA0apZ/P8v1zygK0iYGMl0w94PGY+DnSzCoVoXS1kB9OQ/TwGIFhAtIFoQLSBaQLQgWkC0gGhBtIBoAdGCaAHRAqIF0QKiBUQLogVEC4gWRAuIFhAtiBbowOX9f4WMCDcngaeLqZNzvKqInNJcVZrzI5ZfMD1gfnCuHlZbfwZYHh+f795v5LNfsftb6V8Ty+MD1H1OuZjw48zM6TM3X5BPLAfGL0mzFpP2uHLzcXK18bkH47R2vg2I9uSK5+3cqnoi+ScmLlgen7B5W088Zv/BaWMW0b7bcs3701DNMmixPH7D4rh+mI/zYnnrwdt5pomLSXvSVM1nNne3H1y5O2Ili0n7N4vi61yt3W7vHixORPumUvfyjNXOZeCPl8cb+5VuVrNZm3kuz7X4YZNW25i0f2E+GznzbhdS7W7o1uNvCaI9qNDF6f21/Tsbm7X5bx1qlu/gfF0waQHRAqIF0QKiBUQLogVEC4gWRAuIFhAtiBYQLSBaEC0gWkC0IFpAtIBoQbSAaAHRgmiBHlw8BYfKuN5E140bMGn7adZd/BBtRwxYRAuIFkQLiBYQLYiWe472INrOOOSDaAHRgmgB0QKiBdECogVEC6IFRAuIFkQLiBYQLYgWEC0gWhAtIFpAtCBaQLSAaEG0gGgB0QKiBdECogVEC6IFRAuIFkQLiBYQLYgWEC0gWhAtIFpAtCBaQLSAaEG0gGgB0cL3uXgK7uTw3/JUYNICogXRAqIFRAuiBUQLiBYQLYgWEC0gWhAtIFpAtCBaQLSAaEG0gGgB0YJoAdECogXRAqIFRAuiBUQLiBZEC4gWEC2IFhAtIFoQLSBaQLSAaEG0gGiBj4g2Nz6Cb3HprtXyj4ZJ24uKqorc6NbAxaRtfeTWtdPrfyojzV9M2jZrzZzGbNW0Wi5rZkTb7jZtzRM2yhYuom1+q3axPs7150C0LSZb8z6nGtbHdkIh2oaXx9MeqMjIzMwx2ZQuom1x0tbwS417nirmj+BL9HXIpxZTdzpia3cUou1lsaxVRNvlzAXbtIBoAdGCbdr25c7GbNrCRbStqs3znySL5XHT2cbOmYsZ4cwoTNrmFsh1rTNrjLMyajjRIsdfwaRtZ8qOkzRr+omBYfZWGbOItr1q69Fm7KJhEG0bi+NhT1RN8d7tmCrNIto24824nbk5rI4tkfl0l85qjeuuqBp2OY07pCrHq1kYtXw6O1u33xt+u3n8ytfCxy6PQbSAaAHRAqIF0Z7NmYrQ23Hacj03TNq+mt0p1gDGpG3TcJnj8SzkWtxxwPjFpG1w0K7uvzVE7DZciLaPeqfbCpQf7UG07a6N02YsdDlp3XIL0fYzajMz43rTy4iYb3Vp7iLaNqudbpI37JRyo0u+kEMlG8/Jahn+d18LH7tNC6KllzWATXdEC6IFRAuIFkQLiBYQbefS6ZqIFkTLicrpkYgWRAuIFli6eAreLCtyvJLOeL26rMha3Gv3ekPe63XsbNV6yXgN3D4j00cv/Tztecdmamo9yj+fSavWg9M69y9b3nRFS09vMBkRlXejXcUfz46oPtXig/HwbZVLQIuWVgdt3ScsV8tjGl8e57hMVqtJSweL42klPN3NyE8SmLS8PgtP35zN8Y+aLuCe9ieLll+nlfcfrw7e1uKGf8Odsjd7W55OsXjAtBmr0e8bCP7Nd4dkGxcrX0UrUWzTgmgB0Vqrg2j77NY1ohAtiJaj1d15xogWEC0gWkC0IFrgD/iBgZ7Yd4xJC6IFRAuIFkQLiBYQLYgWEC0gWvgoX3ca4/a1hWv+fC4+O9ztuVzkhdZfw3/9d/jA5/Wc6x6D5TGIFhAtIFoQLSBaruw75obLzTwMJqPyeifZyhoOj+UU0voTWeccvCoHfVhxf9qN5+SFGXfQ/WkzphM7Vmd+gEnb8KI4y4RFtP3N/GHJnYu1sk3db2dHVKO5ZkTUciu5xsFbJrBoaXqVDKLtIlZ3tUS0fW7SjoeXKtY3hOerXxfezzda+f3a9LhDPtOvyx/Oc/gH0TYaLVged/wWYjWMaEG0gGgB0YJoAdECogXRAqIFRAui5SjOS0S0IFpAtIBoQbSAaAHRdi7TMR9EC6LlPC75hmh1i2iRLKIFjuJWlyfJx7+3uJd8Gr6I9oTO/n0RnE/+iVkOASHaXjZdc3ynyFrcpsf9ehBtw2Hn8J8h36zpA08Oe+yIeuNyvBZjuWq4Ke3wAZi0DW5C57g69mRg0n7Upi/sLdE8Fwf0NN+fNp9pddh1vLGreb6PtK6xPH7LO8Buu5VRukS0L61U88BvtrWSufmcYLFNC6LlyEWyfcWIVraIFhCtUWvMItoebJySaGcxou0wZE8CogXRAqIFRAuiBUTLLTuPES2IFhAtIFoQLSBaQLQgWs7jmCyHczXG02QMlz+uyCgXmMak7WDKVkXW0G25YgUmbQej9vrz7jfXU660dMakbXTQRkZkLq4KVREVOd4fz+xFtM1le0339lPGLKLtaskMou2jULVyFDuiTky2xl8rx/VwLZbGVsj87pXllbM7IOuPv9Y/EZbHH7ENa12NaEG0gGgB0YJoAdECogXRAqIFRAui5U2ceYxoO+PcY25cvvh1XlkRGbtXSszbiacfmnh9Vwv5fOyiNl9e377+HbA8tkEGtmm/YeZ620O0ske0tmnP6E1xmLTmLF/O1RhPXmPkcd9Kvpi0bQ3I+eYD89dW1XTpVc0yvIt7KYBJ2+v714ErWhAtIFoQLSBaQLQgWkC0gGhBtB/M2RW0zA8MxNYlXTIiotIJv7T4eq2vz3VWDz4JJm0Taqx0fa3FGj8Hom043fX/K5ZW2RH146IZRNvd5AXRAr9fCZoqYNICogVGDvmstxbshcKk7Uw53oNouxu0qqXxl6nV4KrZYdyCaD0dYHl8ziYttM7e4/vlsXIRbWeD1hoZy2OLYzBpz1oeO+JD+69T0+V2o9YzgmgBy+MTB61Ji2g7olc6YO/x9rgFk7abYE1bWn+Zeo2CSdv5ytjbGLZp+6JZLI8By+Mzl8fexbA87nLDFkzabjZnRYtoDVmwPD593ELDw8Vr1DOC5bHlMVgeWx6DxSCYtIBoAdGCaAHRAqIF0QKiBUQLogVEC4gWPtj/b23/Zy1lyQYAAAAASUVORK5CYII="></figure>
+<h2 id="s4">4. <span class="en">RACKET</span> <span class="zh">球拍</span></h2>
+<div class="c l1" id="r4.1"><b>4.1.</b><div><p class="en" lang="en">The racket shall be a frame not exceeding 680 mm in overall length and 230 mm in overall width consisting of the main parts described in Laws 4.1.1 to 4.1.5 as illustrated in Diagram C.</p><p class="zh">球拍框架总长不超过680毫米，总宽不超过230毫米，由4.1.1至4.1.5所述部分组成（图C）。</p></div></div>
+<div class="c l2" id="r4.1.1"><b>4.1.1.</b><div><p class="en" lang="en">The handle is the part of the racket intended to be gripped by a player.</p><p class="zh">拍柄是供球员握拍的部分。</p></div></div>
+<div class="c l2" id="r4.1.2"><b>4.1.2.</b><div><p class="en" lang="en">The stringed area is the part of the racket with which it is intended that a player hits the shuttle.</p><p class="zh">拍弦面是球员用来击球的部分。</p></div></div>
+<div class="c l2" id="r4.1.3"><b>4.1.3.</b><div><p class="en" lang="en">The head bounds the stringed area.</p><p class="zh">拍头界定拍弦面的范围。</p></div></div>
+<div class="c l2" id="r4.1.4"><b>4.1.4.</b><div><p class="en" lang="en">The shaft connects the handle to the head (subject to Law 4.1.5).</p><p class="zh">拍杆连接拍柄与拍头（受规则4.1.5约束）。</p></div></div>
+<div class="c l2" id="r4.1.5"><b>4.1.5.</b><div><p class="en" lang="en">The throat (if present) connects the shaft to the head.</p><p class="zh">连接喉（如有）连接拍杆与拍头。</p></div></div>
+<div class="c l1"><b></b><div><p lang="en">DIAGRAM C</p></div></div>
+<figure><img alt="DIAGRAM C" src="data:image/png;base64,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"></figure>
+<div class="c l1" id="r4.2"><b>4.2.</b><div><p class="en" lang="en">The stringed area:</p><p class="zh">拍弦面：</p></div></div>
+<div class="c l2" id="r4.2.1"><b>4.2.1.</b><div><p class="en" lang="en">shall be flat and consist of a pattern of crossed strings either alternately interlaced or bonded where they cross; and</p><p class="zh">应是平的，由拍弦十字交叉组成，交叉处交织或粘合；并且</p></div></div>
+<div class="c l2" id="r4.2.2"><b>4.2.2.</b><div><p class="en" lang="en">shall not exceed 280 mm in overall length and 220 mm in overall width. However, the strings may extend into an area which otherwise would be the throat, provided that:</p><p class="zh">长不超过280毫米，宽不超过220毫米。但拍弦可延伸进原本是连接喉的区域，条件是：</p></div></div>
+<div class="c l3" id="r4.2.2.1"><b>4.2.2.1.</b><div><p class="en" lang="en">the width of the extended stringed area does not exceed 35 mm; and</p><p class="zh">延伸区域的宽度不超过35毫米；并且</p></div></div>
+<div class="c l3" id="r4.2.2.2"><b>4.2.2.2.</b><div><p class="en" lang="en">the overall length of the stringed area does not then exceed 330 mm.</p><p class="zh">拍弦面总长不超过330毫米。</p></div></div>
+<div class="c l1" id="r4.3"><b>4.3.</b><div><p class="en" lang="en">The racket:</p><p class="zh">球拍：</p></div></div>
+<div class="c l2" id="r4.3.1"><b>4.3.1.</b><div><p class="en" lang="en">shall be free of attached objects and protrusions, other than those used solely and specifically to limit or prevent wear and tear, or vibration, or to distribute weight, or to secure the handle by cord to the player’s hand, and which are reasonable in size and placement for such purposes; and</p><p class="zh">不得有附加物和突出部分，但仅用于防止磨损、断裂、振动，调整重量，或用绳将拍柄系在手上的物件除外，且其尺寸和位置应合理；并且</p></div></div>
+<div class="c l2" id="r4.3.2"><b>4.3.2.</b><div><p class="en" lang="en">shall be free of any device that makes it possible for a player to change materially the shape of the racket.</p><p class="zh">不得有任何可使球员实质性改变球拍形状的装置。</p></div></div>
+<h2 id="s5">5. <span class="en">EQUIPMENT AND COMPLIANCE</span> <span class="zh">设备及合规</span></h2>
+<div class="c l1" id="r5.1"><b>5.1.</b><div><p class="en" lang="en">Compliance</p><p class="zh">合规</p></div></div>
+<div class="c l2"><b></b><div><p class="en" lang="en">The Badminton World Federation shall rule on any question of whether any racket, shuttle or equipment or any prototype used in the playing of Badminton complies with the specifications. Such ruling may be undertaken on the Federation’s initiative or on application by any party with a bona fide interest, including any player, technical official, equipment manufacturer or Member Association or member thereof.</p><p class="zh">球拍、球、设备或任何样品是否符合规格，由世界羽联裁定。裁定可由世界羽联主动作出，或应有正当利益的任何一方（包括球员、技术官员、设备制造商、会员协会或其成员）申请作出。</p></div></div>
+<div class="c l1" id="r5.2"><b>5.2.</b><div><p lang="en"><i>Additional equipment for Para Badminton</i></p></div></div>
+<div class="c l2"><b></b><div><p lang="en">For Para badminton, a wheelchair or a crutch may be used.</p></div></div>
+<div class="c l2" id="r5.2.1"><b>5.2.1.</b><div><p lang="en"><i>A player’s body may be fixed to the wheelchair with an elastic belt.</i></p></div></div>
+<div class="c l2" id="r5.2.2"><b>5.2.2.</b><div><p lang="en"><i>A wheelchair may be equipped with supporting wheels, which may extend beyond the main wheel.</i></p></div></div>
+<div class="c l2" id="r5.2.3"><b>5.2.3.</b><div><p lang="en"><i>The player’s feet must be fixed to the footrest of the wheelchair</i></p></div></div>
+<h2 id="s6">6. <span class="en">TOSS</span> <span class="zh">掷挑边器</span></h2>
+<div class="c l1" id="r6.1"><b>6.1.</b><div><p class="en" lang="en">Before play commences, a toss shall be conducted and the side winning the toss shall exercise the choice in either Law 6.1.1 or 6.1.2:</p><p class="zh">比赛开始前掷挑边器，赢方在6.1.1或6.1.2中选择：</p></div></div>
+<div class="c l2" id="r6.1.1"><b>6.1.1.</b><div><p class="en" lang="en">to serve or receive first;</p><p class="zh">先发球或先接发球；</p></div></div>
+<div class="c l2" id="r6.1.2"><b>6.1.2.</b><div><p class="en" lang="en">to start play at one end of the court or the other.</p><p class="zh">在场地的哪一端开始比赛。</p></div></div>
+<div class="c l1" id="r6.2"><b>6.2.</b><div><p class="en" lang="en">The side losing the toss shall then exercise the remaining choice.</p><p class="zh">输方在余下的一项中选择。</p></div></div>
+<h2 id="s7">7. <span class="en">SCORING SYSTEM</span> <span class="zh">计分方法</span></h2>
+<div class="c l1" id="r7.1"><b>7.1.</b><div><p class="en" lang="en">A match shall consist of the best of three games, unless otherwise arranged (BWF Statutes, Section 4.1.3 and Section 4.1.4).</p><p class="zh">除另有安排外（章程4.1.3和4.1.4节），比赛采用三局两胜制。</p></div></div>
+<div class="c l1" id="r7.2"><b>7.2.</b><div><p class="en" lang="en"><mark>A game shall be won by the side which first scores 15 points, except as provided in Law 7.4 and 7.5.</mark></p><p class="zh"><mark>除规则7.4和7.5的情况外，先得15分的一方胜一局。</mark></p></div></div>
+<div class="c l1" id="r7.3"><b>7.3.</b><div><p class="en" lang="en">The side winning a rally shall add a point to its score. A side shall win a rally, if the opposing side commits a ‘fault’ or the shuttle ceases to be in play because it touches the surface of the court inside the opponent’s court.</p><p class="zh">胜一回合的一方得1分。对方“违例”，或球触及对方场区内地面成死球，则本方胜该回合。</p></div></div>
+<div class="c l1" id="r7.4"><b>7.4.</b><div><p class="en" lang="en"><mark>If the score becomes 14-all, the side which gains a two point lead first, shall win that game.</mark></p><p class="zh"><mark>比分打成14平时，先领先2分的一方胜该局。</mark></p></div></div>
+<div class="c l1" id="r7.5"><b>7.5.</b><div><p class="en" lang="en"><mark>If the score becomes 20 all, the side scoring the 21st point shall win that game.</mark></p><p class="zh"><mark>比分打成20平时，先得第21分的一方胜该局。</mark></p></div></div>
+<div class="c l1" id="r7.6"><b>7.6.</b><div><p class="en" lang="en">The side winning a game shall serve first in the next game.</p><p class="zh">一局的胜方在下一局先发球。</p></div></div>
+<h2 id="s8">8. <span class="en">CHANGE OF ENDS</span> <span class="zh">交换场区</span></h2>
+<div class="c l1" id="r8.1"><b>8.1.</b><div><p class="en" lang="en">Players shall change ends:</p><p class="zh">球员应在下列情况交换场区：</p></div></div>
+<div class="c l2" id="r8.1.1"><b>8.1.1.</b><div><p class="en" lang="en">at the end of the first game;</p><p class="zh">第一局结束时；</p></div></div>
+<div class="c l2" id="r8.1.2"><b>8.1.2.</b><div><p class="en" lang="en">at the end of the second game, if there is to be a third game; and</p><p class="zh">第二局结束时（如有第三局）；</p></div></div>
+<div class="c l2" id="r8.1.3"><b>8.1.3.</b><div><p class="en" lang="en"><mark>in the third game when a side first scores 8 points, except in Handicap Matches (BWF Statute Section 4.1.3)</mark></p><p class="zh"><mark>第三局一方先得8分时，让分赛除外（章程4.1.3节）。</mark></p></div></div>
+<div class="c l1" id="r8.2"><b>8.2.</b><div><p class="en" lang="en">If the ends are not changed as indicated in Law 8.1, it shall be done so as soon as the mistake is discovered and when the shuttle is not in play. The existing score shall stand.</p><p class="zh">未按规则8.1交换场区的，发现后应在死球时立即交换，已得比分有效。</p></div></div>
+<h2 id="s9">9. <span class="en">SERVICE</span> <span class="zh">发球</span></h2>
+<div class="c l1" id="r9.1"><b>9.1.</b><div><p class="en" lang="en">In a correct service, the flight of the shuttle shall be upwards from the server’s racket to pass over the net so that, if not intercepted, it shall land in the receiver’s service court (i.e. on or within the boundary lines); and</p><p class="zh">合法发球中，球应从发球员的球拍向上飞行过网，如未被拦截，应落在接发球员的发球区内（含线上）；并且：</p></div></div>
+<div class="c l2" id="r9.1.1"><b>9.1.1.</b><div><p class="en" lang="en">neither side shall cause undue delay to the delivery of the service once the server and the receiver are ready for the service.</p><p class="zh">发球员和接发球员准备好后，双方均不得不当延误发球；</p></div></div>
+<div class="c l2" id="r9.1.2"><b>9.1.2.</b><div><p class="en" lang="en">on completion of the backward movement of the server’s racket head, any delay in the start of the service (Law 9.2) shall be considered to be an undue delay;</p><p class="zh">发球员拍头完成后摆后，对发球开始（规则9.2）的任何迟滞都视为不当延误；</p></div></div>
+<div class="c l2" id="r9.1.3"><b>9.1.3.</b><div><p class="en" lang="en">the server and the receiver shall stand within diagonally opposite service courts (Diagram A) without touching the boundary lines of these service courts;</p><p class="zh">发球员和接发球员站在斜对角的发球区内（图A），脚不触及发球区界线；</p></div></div>
+<div class="c l3" id="r9.1.3.1"><b>9.1.3.1.</b><div><p lang="en"><i>In Para badminton Wheelchair and Standing Classes playing half-court, Diagram D and F, respectively, apply.</i></p></div></div>
+<div class="c l2" id="r9.1.4"><b>9.1.4.</b><div><p class="en" lang="en">some part of both feet of the server and the receiver shall remain in contact with the surface of the court in a stationary position from the start of the service (Law 9.2) until the service is delivered (Law 9.3);</p><p class="zh">从发球开始（9.2）到球发出（9.3），双方两脚都须有一部分与地面接触且不移动；</p></div></div>
+<div class="c l3" id="r9.1.4.1"><b>9.1.4.1.</b><div><p lang="en"><i>In Wheelchair Badminton: from the start of the service and until the service is delivered, the wheels of the server and the receiver must be stationary, except the natural counter movement of the server’s wheelchair.</i></p></div></div>
+<div class="c l3" id="r9.1.4.2"><b>9.1.4.2.</b><div><p lang="en"><i>In Para Badminton there can be exceptions to 9.1.4 for players that are medically justified by the Head of Classification (HoC). The Referee and the Technical Delegate will refer to a list of players provided by the HoC when applying these exceptions.</i></p></div></div>
+<div class="c l2" id="r9.1.5"><b>9.1.5.</b><div><p class="en" lang="en">the server shall release the shuttle without adding spin, and the server’s racket shall initially hit the base of the shuttle;</p><p class="zh">发球员放球时不得使球旋转，球拍应首先击中球托；</p></div></div>
+<div class="c l2" id="r9.1.6"><b>9.1.6.</b><div><p class="en" lang="en">the whole shuttle shall be below 1.15 metres from the surface of the court at the instant of being hit by the server’s racket;</p><p class="zh">球被球拍击中瞬间，整个球应低于距地面1.15米；</p></div></div>
+<div class="c l3" id="r9.1.6.1"><b>9.1.6.1.</b><div><p lang="en"><i>In Wheelchair Badminton, the whole shuttle shall be below the server’s armpit at the instant of being hit by the server’s racket; Alternative Service Law 9.1.6 (b) also applies.</i></p></div></div>
+<div class="c l3" id="r9.1.6.2"><b>9.1.6.2.</b><div><p lang="en"><i>In Para badminton Standing Classes, the Alternative Service Laws apply (9.1.6 (a) and (b)).</i></p></div></div>
+<div class="c l2" id="r9.1.7"><b>9.1.7.</b><div><p class="en" lang="en">the movement of the server’s racket shall continue forwards from the start of the service (Law 9.2) until the service is delivered (Law 9.3);</p><p class="zh">从发球开始（9.2）到球发出（9.3），球拍应连续向前挥动；</p></div></div>
+<div class="c l2" id="r9.1.8"><b>9.1.8.</b><div><p class="en" lang="en">in attempting to serve, the server shall not miss the shuttle.</p><p class="zh">发球员发球时不得未击中球。</p></div></div>
+<div class="c l1" id="r9.2"><b>9.2.</b><div><p class="en" lang="en">Once the players are ready for the service, the first forward movement of the server’s racket head shall be the start of the service.</p><p class="zh">双方准备好后，发球员拍头第一次向前挥动即为发球开始。</p></div></div>
+<div class="c l1" id="r9.3"><b>9.3.</b><div><p class="en" lang="en">Once started (Law 9.2), the service is delivered when the shuttle is hit by the server’s racket or, in attempting to serve, the server misses the shuttle.</p><p class="zh">发球开始后，球被球拍击中，或发球员未击中球，即为发球完成。</p></div></div>
+<div class="c l1" id="r9.4"><b>9.4.</b><div><p class="en" lang="en">The server shall not serve before the receiver is ready. However, the receiver shall be considered to have been ready if a return of the service is attempted.</p><p class="zh">接发球员未准备好时不得发球；但接发球员如试图回击，视为已准备好。</p></div></div>
+<div class="c l1" id="r9.5"><b>9.5.</b><div><p class="en" lang="en">In doubles, during the delivery of service (Law 9.2, 9.3), the partners may take up any positions within their respective courts, which do not unsight the opposing server or receiver.</p><p class="zh">双打发球时（9.2、9.3），同伴的站位不限（在本方场区内），但不得阻挡对方发球员或接发球员的视线。</p></div></div>
+<h2 id="s10">10. <span class="en">SINGLES</span> <span class="zh">单打</span></h2>
+<div class="c l1" id="r10.1"><b>10.1.</b><div><p class="en" lang="en">Serving and receiving courts</p><p class="zh">发球区和接发球区</p></div></div>
+<div class="c l2" id="r10.1.1"><b>10.1.1.</b><div><p class="en" lang="en">The players shall serve from, and receive in, their respective right service courts when the server has not scored or has scored an even number of points in that game.</p><p class="zh">发球员得分为0或偶数时，双方在各自的右发球区发球和接发球。</p></div></div>
+<div class="c l2" id="r10.1.2"><b>10.1.2.</b><div><p class="en" lang="en">The players shall serve from, and receive in, their respective left service courts when the server has scored an odd number of points in that game.</p><p class="zh">发球员得分为奇数时，双方在各自的左发球区发球和接发球。</p></div></div>
+<div class="c l2" id="r10.1.3"><b>10.1.3.</b><div><p lang="en"><i>In Para badminton Classes playing half-court, the server and receiver shall serve from and receive in their respective service courts.</i></p></div></div>
+<div class="c l1" id="r10.2"><b>10.2.</b><div><p class="en" lang="en">Order of play and position on court</p><p class="zh">击球顺序和场上位置</p></div></div>
+<div class="c l2" id="r10.2.1"><b>10.2.1.</b><div><p class="en" lang="en">In a rally, the shuttle may be hit by the server and the receiver alternately, from any position on that player’s side of the net, until the shuttle ceases to be in play (Law 15).</p><p class="zh">一回合中，由发球员和接发球员在本方场区任何位置交替击球，直至死球（规则15）。</p></div></div>
+<div class="c l1" id="r10.3"><b>10.3.</b><div><p class="en" lang="en">Scoring and serving</p><p class="zh">得分和发球</p></div></div>
+<div class="c l2" id="r10.3.1"><b>10.3.1.</b><div><p class="en" lang="en">If the server wins a rally (Law 7.3), the server shall score a point. The server shall then serve again from the alternate service court.</p><p class="zh">发球员胜一回合则得1分，并换到另一发球区继续发球。</p></div></div>
+<div class="c l2" id="r10.3.2"><b>10.3.2.</b><div><p class="en" lang="en">If the receiver wins a rally (Law 7.3), the receiver shall score a point. The receiver shall then become the new server.</p><p class="zh">接发球员胜一回合则得1分，并成为新的发球员。</p></div></div>
+<h2 id="s11">11. <span class="en">DOUBLES</span> <span class="zh">双打</span></h2>
+<div class="c l1" id="r11.1"><b>11.1.</b><div><p class="en" lang="en">Serving and receiving courts</p><p class="zh">发球区和接发球区</p></div></div>
+<div class="c l2" id="r11.1.1"><b>11.1.1.</b><div><p class="en" lang="en">A player of the serving side shall serve from the right service court when the serving side has not scored or has scored an even number of points in that game.</p><p class="zh">发球方得分为0或偶数时，由发球方一名球员在右发球区发球。</p></div></div>
+<div class="c l2" id="r11.1.2"><b>11.1.2.</b><div><p class="en" lang="en">A player of the serving side shall serve from the left service court when the serving side has scored an odd number of points in that game.</p><p class="zh">发球方得分为奇数时，由发球方一名球员在左发球区发球。</p></div></div>
+<div class="c l2" id="r11.1.3"><b>11.1.3.</b><div><p class="en" lang="en">The player of the receiving side who served last shall stay in the same service court from where he served last. The reverse pattern shall apply to the receiver’s partner.</p><p class="zh">接发球方最后一次发球的球员应留在当时发球的发球区；其同伴则相反。</p></div></div>
+<div class="c l2" id="r11.1.4"><b>11.1.4.</b><div><p class="en" lang="en">The player of the receiving side standing in the diagonally opposite service court to the server shall be the receiver.</p><p class="zh">站在发球员斜对角发球区的接发球方球员为接发球员。</p></div></div>
+<div class="c l2" id="r11.1.5"><b>11.1.5.</b><div><p class="en" lang="en">The players shall not change their respective service courts until they win a point when their side is serving.</p><p class="zh">球员只有在本方发球并得分时，才交换各自的发球区。</p></div></div>
+<div class="c l2" id="r11.1.6"><b>11.1.6.</b><div><p class="en" lang="en">Service in any turn of serving shall be delivered from the service court corresponding to the serving side’s score, except as provided in Law 12.</p><p class="zh">除规则12的情况外，任何发球轮次都应从与发球方得分相应的发球区发出。</p></div></div>
+<div class="c l1" id="r11.2"><b>11.2.</b><div><p class="en" lang="en">Order of play and position on court</p><p class="zh">击球顺序和场上位置</p></div></div>
+<div class="c l2"><b></b><div><p class="en" lang="en">After the service is returned, in a rally, the shuttle may be hit by either player of the serving side and either player of the receiving side alternately, from any position on that player’s side of the net, until the shuttle ceases to be in play (Law 15).</p><p class="zh">接发球后，双方各任一球员在本方场区任何位置交替击球，直至死球（规则15）。</p></div></div>
+<div class="c l1" id="r11.3"><b>11.3.</b><div><p class="en" lang="en">Scoring and serving</p><p class="zh">得分和发球</p></div></div>
+<div class="c l2" id="r11.3.1"><b>11.3.1.</b><div><p class="en" lang="en">If the serving side wins a rally (Law 7.3), the serving side shall score a point. The server shall then serve again from the alternate service court.</p><p class="zh">发球方胜一回合则得1分，原发球员换到另一发球区继续发球。</p></div></div>
+<div class="c l2" id="r11.3.2"><b>11.3.2.</b><div><p class="en" lang="en">If the receiving side wins a rally (Law 7.3), the receiving side shall score a point. The receiving side shall then become the new serving side.</p><p class="zh">接发球方胜一回合则得1分，并成为新的发球方。</p></div></div>
+<div class="c l1" id="r11.4"><b>11.4.</b><div><p class="en" lang="en">Sequence of serving</p><p class="zh">发球次序</p></div></div>
+<div class="c l1"><b></b><div><p class="en" lang="en">In any game, the right to serve shall pass consecutively:</p><p class="zh">每局中发球权按下列次序传递：</p></div></div>
+<div class="c l2" id="r11.4.1"><b>11.4.1.</b><div><p class="en" lang="en">from the initial server who started the game from the right service court;</p><p class="zh">首先由该局从右发球区开始的首发球员；</p></div></div>
+<div class="c l2" id="r11.4.2"><b>11.4.2.</b><div><p class="en" lang="en">to the partner of the initial receiver;</p><p class="zh">然后是首接发球员的同伴；</p></div></div>
+<div class="c l2" id="r11.4.3"><b>11.4.3.</b><div><p class="en" lang="en">to the partner of the initial server;</p><p class="zh">然后是首发球员的同伴；</p></div></div>
+<div class="c l2" id="r11.4.4"><b>11.4.4.</b><div><p class="en" lang="en">to the initial receiver;</p><p class="zh">然后是首接发球员；</p></div></div>
+<div class="c l2" id="r11.4.5"><b>11.4.5.</b><div><p class="en" lang="en">to the initial server and so on.</p><p class="zh">再回到首发球员，依此类推。</p></div></div>
+<div class="c l1" id="r11.5"><b>11.5.</b><div><p class="en" lang="en">No player shall serve or receive out of turn, or receive two consecutive services in the same game, except as provided in Law 12 or when a fault for misconduct is called.</p><p class="zh">除规则12或因行为不端被判违例外，球员不得发球或接发球次序错误，同一局中不得连续两次接发球。</p></div></div>
+<div class="c l1" id="r11.6"><b>11.6.</b><div><p class="en" lang="en">Either player of the winning side may serve first in the next game, and either player of the losing side may receive first in the next game.</p><p class="zh">一局胜方的任一球员可在下一局先发球，负方任一球员可先接发球。</p></div></div>
+<h2 id="s12">12. <span class="en">SERVICE COURT ERRORS</span> <span class="zh">发球区错误</span></h2>
+<div class="c l1" id="r12.1"><b>12.1.</b><div><p class="en" lang="en">A service court error has been made when a player:</p><p class="zh">下列情况为发球区错误：</p></div></div>
+<div class="c l2" id="r12.1.1"><b>12.1.1.</b><div><p class="en" lang="en">has served or received out of turn; or</p><p class="zh">发球或接发球次序错误；或</p></div></div>
+<div class="c l2" id="r12.1.2"><b>12.1.2.</b><div><p class="en" lang="en">has served or received from the wrong service court;</p><p class="zh">在错误的发球区发球或接发球。</p></div></div>
+<div class="c l1" id="r12.2"><b>12.2.</b><div><p class="en" lang="en">If a service court error is discovered, the error shall be corrected when the shuttle is not in play and the existing score shall stand.</p><p class="zh">发现发球区错误后，应在死球时纠正，已得比分有效。</p></div></div>
+<h2 id="s13">13. <span class="en">FAULTS</span> <span class="zh">违例</span></h2>
+<div class="c l1"><b></b><div><p class="en" lang="en">It shall be a ‘fault’:</p><p class="zh">下列情况为“违例”：</p></div></div>
+<div class="c l1" id="r13.1"><b>13.1.</b><div><p class="en" lang="en">if a service is not correct (Law 9.1);</p><p class="zh">发球不合法（规则9.1）；</p></div></div>
+<div class="c l1" id="r13.2"><b>13.2.</b><div><p class="en" lang="en">if, in service, the shuttle:</p><p class="zh">发球时，球：</p></div></div>
+<div class="c l2" id="r13.2.1"><b>13.2.1.</b><div><p class="en" lang="en">is caught on the net and remains suspended on its top;</p><p class="zh">挂在网顶停住；</p></div></div>
+<div class="c l2" id="r13.2.2"><b>13.2.2.</b><div><p class="en" lang="en">after passing over the net, is caught in the net; or</p><p class="zh">过网后挂在网上；或</p></div></div>
+<div class="c l2" id="r13.2.3"><b>13.2.3.</b><div><p class="en" lang="en">is hit by the receiver’s partner;</p><p class="zh">被接发球员的同伴击中。</p></div></div>
+<div class="c l1" id="r13.3"><b>13.3.</b><div><p class="en" lang="en">if in play, the shuttle:</p><p class="zh">比赛进行中，球：</p></div></div>
+<div class="c l2" id="r13.3.1"><b>13.3.1.</b><div><p class="en" lang="en">lands outside the boundaries of the court (i.e. not on or within the boundary lines);</p><p class="zh">落在场地界线外（即不在界线上或界内）；</p></div></div>
+<div class="c l2" id="r13.3.2"><b>13.3.2.</b><div><p class="en" lang="en">fails to pass over the net;</p><p class="zh">未能过网；</p></div></div>
+<div class="c l2" id="r13.3.3"><b>13.3.3.</b><div><p class="en" lang="en">touches the ceiling or side walls;</p><p class="zh">触及天花板或四周墙壁；</p></div></div>
+<div class="c l2" id="r13.3.4"><b>13.3.4.</b><div><p class="en" lang="en">touches the person or dress of a player;</p><p class="zh">触及球员的身体或衣服；</p></div></div>
+<div class="c l3" id="r13.3.4.1"><b>13.3.4.1.</b><div><p lang="en"><i>In Para badminton a Wheelchair or Crutch is considered part of the player’s person.</i></p></div></div>
+<div class="c l2" id="r13.3.5"><b>13.3.5.</b><div><p class="en" lang="en">touches any other object or person outside the court;</p><p class="zh">触及场外其他物体或人；</p></div></div>
+<div class="c l2"><b></b><div><p lang="en"><i>(Where necessary on account of the structure of the building, the local badminton authority may, subject to the right of veto of its Member Association, make bye-laws dealing with cases in which a shuttle touches an obstruction).</i></p></div></div>
+<div class="c l2" id="r13.3.6"><b>13.3.6.</b><div><p class="en" lang="en">is caught and held on the racket and then slung during the execution of a stroke;</p><p class="zh">击球时停滞在球拍上，紧接着被拖带抛出；</p></div></div>
+<div class="c l2" id="r13.3.7"><b>13.3.7.</b><div><p class="en" lang="en">is hit twice in succession by the same player. However, a shuttle hitting the head and the stringed area of the racket in one stroke shall not be a ‘fault’;</p><p class="zh">被同一球员连续两次击中；但一次挥拍中先后触及拍头和拍弦面不算违例；</p></div></div>
+<div class="c l2" id="r13.3.8"><b>13.3.8.</b><div><p class="en" lang="en">is hit by a player and the player’s partner successively; or</p><p class="zh">被球员和同伴连续击中；或</p></div></div>
+<div class="c l2" id="r13.3.9"><b>13.3.9.</b><div><p class="en" lang="en">touches a player’s racket and does not travel towards the opponent’s court;</p><p class="zh">触及球拍后未飞向对方场区。</p></div></div>
+<div class="c l2" id="r13.3.10"><b>13.3.10.</b><div><p lang="en"><i>in Wheelchair Badminton if the shuttle is:</i></p></div></div>
+<div class="c l3" id="r13.3.10.1"><b>13.3.10.1.</b><div><p lang="en"><i>caught on the net and remains suspended on top; or</i></p></div></div>
+<div class="c l3" id="r13.3.10.2"><b>13.3.10.2.</b><div><p lang="en"><i>after passing over the net is caught in the net.</i></p></div></div>
+<div class="c l1" id="r13.4"><b>13.4.</b><div><p class="en" lang="en">if, in play, a player:</p><p class="zh">比赛进行中，球员：</p></div></div>
+<div class="c l2" id="r13.4.1"><b>13.4.1.</b><div><p class="en" lang="en">touches the net or its supports with racket, person or dress;</p><p class="zh">球拍、身体或衣服触及球网或其支撑物；</p></div></div>
+<div class="c l2" id="r13.4.2"><b>13.4.2.</b><div><p class="en" lang="en">invades an opponent’s court over the net with racket or person except that the striker may follow the shuttle over the net with the racket in the course of a stroke after the initial point of contact with the shuttle is on the striker’s side of the net;</p><p class="zh">球拍或身体从网上侵入对方场区；但击球点在本方一侧时，球拍可在击球过程中随球过网；</p></div></div>
+<div class="c l2" id="r13.4.3"><b>13.4.3.</b><div><p class="en" lang="en">invades an opponent’s court under the net with racket or person such that an opponent is obstructed or distracted; or</p><p class="zh">球拍或身体从网下侵入对方场区，妨碍或分散对方注意力；或</p></div></div>
+<div class="c l2" id="r13.4.4"><b>13.4.4.</b><div><p class="en" lang="en">obstructs an opponent, i.e. prevents an opponent from making a legal stroke where the shuttle is followed over the net;</p><p class="zh">阻挡对方，即阻止对方在球过网处进行合法击球；</p></div></div>
+<div class="c l2" id="r13.4.5"><b>13.4.5.</b><div><p class="en" lang="en">deliberately distracts an opponent by any action such as shouting or making gestures;</p><p class="zh">以喊叫、做手势等任何动作故意分散对方注意力。</p></div></div>
+<div class="c l2" id="r13.4.6"><b>13.4.6.</b><div><p lang="en"><i>in Wheelchair Badminton</i></p></div></div>
+<div class="c l3" id="r13.4.6.1"><b>13.4.6.1.</b><div><p lang="en"><i>at the moment the shuttle is hit no part of the players’ trunk is in contact with the seat of the wheelchair.</i></p></div></div>
+<div class="c l3" id="r13.4.6.2"><b>13.4.6.2.</b><div><p lang="en"><i>if the fixation of a foot to the footrest is lost.</i></p></div></div>
+<div class="c l3" id="r13.4.6.3"><b>13.4.6.3.</b><div><p lang="en"><i>during play, the player touches the floor with any part of the feet.</i></p></div></div>
+<div class="c l1" id="r13.5"><b>13.5.</b><div><p class="en" lang="en">if a player is guilty of flagrant, repeated or persistent offences under Law 16.</p><p class="zh">球员严重违反、屡次违反或一再违反规则16。</p></div></div>
+<h2 id="s14">14. <span class="en">LETS</span> <span class="zh">重发球</span></h2>
+<div class="c l1" id="r14.1"><b>14.1.</b><div><p class="en" lang="en">‘Let’ shall be called by the umpire, or by a player (if there is no umpire), to halt play.</p><p class="zh">由裁判员（无裁判员时由球员）宣报“重发球”以中断比赛。</p></div></div>
+<div class="c l1" id="r14.2"><b>14.2.</b><div><p class="en" lang="en">It shall be a ‘let”, if:</p><p class="zh">下列情况为“重发球”：</p></div></div>
+<div class="c l2" id="r14.2.1"><b>14.2.1.</b><div><p class="en" lang="en">the server serves before the receiver is ready (Law 9.4);</p><p class="zh">接发球员未准备好时发球（规则9.4）；</p></div></div>
+<div class="c l2" id="r14.2.2"><b>14.2.2.</b><div><p class="en" lang="en">during service, the receiver and the server are both faulted;</p><p class="zh">发球时，接发球员和发球员同时违例；</p></div></div>
+<div class="c l2" id="r14.2.3"><b>14.2.3.</b><div><p class="en" lang="en">after the service is returned, the shuttle is:</p><p class="zh">接发球后，球：</p></div></div>
+<div class="c l3" id="r14.2.3.1"><b>14.2.3.1.</b><div><p class="en" lang="en">caught on the net and remains suspended on its top;</p><p class="zh">挂在网顶停住；</p></div></div>
+<div class="c l4" id="r14.2.3.1.1"><b>14.2.3.1.1.</b><div><p lang="en"><i>except in Wheelchair Badminton when it is a fault.</i></p></div></div>
+<div class="c l2"><b></b><div><p class="en" lang="en">or</p><p class="zh">或</p></div></div>
+<div class="c l3" id="r14.2.3.2"><b>14.2.3.2.</b><div><p class="en" lang="en">after passing over the net is caught in the net;</p><p class="zh">过网后挂在网上；</p></div></div>
+<div class="c l4" id="r14.2.3.2.1"><b>14.2.3.2.1.</b><div><p lang="en"><i>except in Wheelchair Badminton when it is a fault.</i></p></div></div>
+<div class="c l2" id="r14.2.4"><b>14.2.4.</b><div><p class="en" lang="en">during play, the shuttle disintegrates and the base completely separates from the rest of the shuttle;</p><p class="zh">比赛中球体解体，球托与其他部分完全分离；</p></div></div>
+<div class="c l2" id="r14.2.5"><b>14.2.5.</b><div><p class="en" lang="en">in the opinion of the umpire, play is disrupted or a player of the opposing side is distracted by a coach;</p><p class="zh">裁判员认为比赛受到干扰，或教练分散了对方球员的注意力；</p></div></div>
+<div class="c l2" id="r14.2.6"><b>14.2.6.</b><div><p class="en" lang="en">a line judge is unsighted and the umpire or Instant Review System is unable to make a decision; or</p><p class="zh">司线员视线被挡，裁判员或即时回放系统也无法裁决；或</p></div></div>
+<div class="c l2" id="r14.2.7"><b>14.2.7.</b><div><p class="en" lang="en">any unforeseen or accidental situation has occurred.</p><p class="zh">发生任何不可预见的意外情况。</p></div></div>
+<div class="c l1" id="r14.3"><b>14.3.</b><div><p class="en" lang="en">When a ‘let’ occurs, play since the last service shall not count and the player who served last shall serve again.</p><p class="zh">“重发球”时，自最后一次发球以来的比赛无效，由原发球员重新发球。</p></div></div>
+<h2 id="s15">15. <span class="en">SHUTTLE NOT IN PLAY</span> <span class="zh">死球</span></h2>
+<div class="c l1"><b></b><div><p class="en" lang="en">A shuttle is not in play when:</p><p class="zh">下列情况为死球：</p></div></div>
+<div class="c l1" id="r15.1"><b>15.1.</b><div><p class="en" lang="en">it strikes the net or post and starts to fall towards the surface of the court on the striker’s side of the net;</p><p class="zh">球撞网或网柱后，开始向击球者一方的地面落下；</p></div></div>
+<div class="c l1" id="r15.2"><b>15.2.</b><div><p class="en" lang="en">it hits the surface of the court; or</p><p class="zh">球触及地面；或</p></div></div>
+<div class="c l1" id="r15.3"><b>15.3.</b><div><p class="en" lang="en">a ‘fault’ or a ‘let’ has occurred.</p><p class="zh">已发生“违例”或“重发球”。</p></div></div>
+<h2 id="s16">16. <span class="en">CONTINUOUS PLAY, MISCONDUCT &amp; PENALTIES</span> <span class="zh">比赛连续性、行为不端及处罚</span></h2>
+<div class="c l1" id="r16.1"><b>16.1.</b><div><p class="en" lang="en">Play shall be continuous from the first service until the match is concluded, except as allowed in Laws 16.2 and 16.3, and, for Wheelchair Badminton, 16.5.3.</p><p class="zh">从第一次发球起到比赛结束应连续进行，规则16.2和16.3允许的情况（轮椅羽毛球另含16.5.3）除外。</p></div></div>
+<div class="c l1" id="r16.2"><b>16.2.</b><div><p class="en" lang="en">Intervals:</p><p class="zh">间歇：</p></div></div>
+<div class="c l2" id="r16.2.1"><b>16.2.1.</b><div><p class="en" lang="en"><mark>not exceeding 60 seconds during each game when the leading score reaches 8 points, except Handicap matches (BWF Statutes, Section 4.1.3); and</mark></p><p class="zh"><mark>每局领先方得分达8分时，间歇不超过60秒，让分赛除外（章程4.1.3节）；</mark></p></div></div>
+<div class="c l2" id="r16.2.2"><b>16.2.2.</b><div><p class="en" lang="en">not exceeding 120 seconds between the first and second game, and between the second and third game shall be allowed in all matches.</p><p class="zh">所有比赛中，第一与第二局、第二与第三局之间间歇不超过120秒。</p></div></div>
+<div class="c l2"><b></b><div><p class="en" lang="en">(For a televised match, the Referee may decide before the match that intervals as in Law 16.2 are mandatory and of fixed duration).</p><p class="zh">（电视转播的比赛，裁判长可在赛前决定规则16.2的间歇须强制执行且时长固定。）</p></div></div>
+<div class="c l1" id="r16.3"><b>16.3.</b><div><p class="en" lang="en">Suspension of play</p><p class="zh">比赛暂停</p></div></div>
+<div class="c l2" id="r16.3.1"><b>16.3.1.</b><div><p class="en" lang="en">When necessitated by circumstances not within the control of the players, the umpire may suspend play for such a period as the umpire may consider necessary.</p><p class="zh">遇球员无法控制的情况，裁判员可根据需要暂停比赛。</p></div></div>
+<div class="c l2" id="r16.3.2"><b>16.3.2.</b><div><p class="en" lang="en">Under special circumstances the Referee may instruct the umpire to suspend play. In Para badminton, repair of additional equipment for Para badminton (Law 5.2) may be considered a special circumstance.</p><p class="zh">特殊情况下，裁判长可指示裁判员暂停比赛。残疾人羽毛球中，维修规则5.2的额外设备可视为特殊情况。</p></div></div>
+<div class="c l2" id="r16.3.3"><b>16.3.3.</b><div><p class="en" lang="en">If play is suspended, the existing score shall stand and play shall be resumed from that point.</p><p class="zh">比赛暂停时已得比分有效，恢复后从该比分继续。</p></div></div>
+<div class="c l1" id="r16.4"><b>16.4.</b><div><p class="en" lang="en">Delay in play</p><p class="zh">延误比赛</p></div></div>
+<div class="c l2" id="r16.4.1"><b>16.4.1.</b><div><p class="en" lang="en">Under no circumstances shall play be delayed to enable a player to recover strength or wind or to receive advice.</p><p class="zh">任何情况下都不得为让球员恢复体力、喘息或接受指导而延误比赛。</p></div></div>
+<div class="c l2" id="r16.4.2"><b>16.4.2.</b><div><p class="en" lang="en">The umpire shall be the sole judge of any delay in play.</p><p class="zh">裁判员是判定延误比赛的唯一裁决者。</p></div></div>
+<div class="c l1" id="r16.5"><b>16.5.</b><div><p class="en" lang="en">Advice and leaving the court</p><p class="zh">指导与离场</p></div></div>
+<div class="c l2" id="r16.5.1"><b>16.5.1.</b><div><p class="en" lang="en">Only when the shuttle is not in play (Law 15), and until the players have taken up position to serve and receive shall a player be permitted to receive advice during a match.</p><p class="zh">仅在死球时（规则15）且双方站好发球、接发球位置之前，球员可接受指导。</p></div></div>
+<div class="c l2" id="r16.5.2"><b>16.5.2.</b><div><p class="en" lang="en">No player shall leave the court during a match without the umpire’s permission, causing delay to play, except during the intervals as described in Law 16.2.</p><p class="zh">除规则16.2的间歇外，未经裁判员同意，球员不得离场而延误比赛。</p></div></div>
+<div class="c l2" id="r16.5.3"><b>16.5.3.</b><div><p lang="en"><i>In Wheelchair Badminton, a player may be allowed to leave the court for one additional interval during a match in order to catheterise. The player shall be accompanied by any BWF appointed Technical Official.</i></p></div></div>
+<div class="c l1" id="r16.6"><b>16.6.</b><div><p class="en" lang="en">A player shall not:</p><p class="zh">球员不得：</p></div></div>
+<div class="c l2" id="r16.6.1"><b>16.6.1.</b><div><p class="en" lang="en">deliberately cause delay in, or suspension of, play;</p><p class="zh">故意延误或中断比赛；</p></div></div>
+<div class="c l2" id="r16.6.2"><b>16.6.2.</b><div><p class="en" lang="en">deliberately modify or damage the shuttle in order to change its speed or its flight;</p><p class="zh">故意改变或破坏球，以改变其速度或飞行性能；</p></div></div>
+<div class="c l2" id="r16.6.3"><b>16.6.3.</b><div><p class="en" lang="en">behave in an offensive or inappropriate manner; or</p><p class="zh">举止无礼或不当；或</p></div></div>
+<div class="c l2" id="r16.6.4"><b>16.6.4.</b><div><p class="en" lang="en">be guilty of misconduct not otherwise covered by the Laws of Badminton.</p><p class="zh">有规则未述及的其他不端行为。</p></div></div>
+<div class="c l1" id="r16.7"><b>16.7.</b><div><p class="en" lang="en">Administration of breach</p><p class="zh">对违规的处理</p></div></div>
+<div class="c l2" id="r16.7.1"><b>16.7.1.</b><div><p class="en" lang="en">The umpire shall administer any breach of Law 16.2, 16.4.1, 16.5.2 or 16.6 by:</p><p class="zh">对违反规则16.2、16.4.1、16.5.2或16.6的行为，裁判员应：</p></div></div>
+<div class="c l3" id="r16.7.1.1"><b>16.7.1.1.</b><div><p class="en" lang="en">issuing a warning to the offending side; or</p><p class="zh">警告违规方；或</p></div></div>
+<div class="c l3" id="r16.7.1.2"><b>16.7.1.2.</b><div><p class="en" lang="en">faulting the offending side, if previously warned; or</p><p class="zh">对已受警告的违规方判违例；或</p></div></div>
+<div class="c l3" id="r16.7.1.3"><b>16.7.1.3.</b><div><p class="en" lang="en">faulting the offending side in cases of flagrant offence or breach.</p><p class="zh">对严重违规方直接判违例。</p></div></div>
+<div class="c l2" id="r16.7.2"><b>16.7.2.</b><div><p class="en" lang="en">On faulting a side (Law 16.7.1.2 or 16.7.1.3), the umpire shall report the offending side immediately to the Referee, who shall have the power to disqualify the offending side from the match</p><p class="zh">按16.7.1.2或16.7.1.3判违例后，裁判员应立即报告裁判长，裁判长有权取消违规方该场比赛资格。</p></div></div>
+<h2 id="s17">17. <span class="en">OFFICIALS AND APPEALS</span> <span class="zh">裁判人员与申诉</span></h2>
+<div class="c l1" id="r17.1"><b>17.1.</b><div><p class="en" lang="en">The Referee shall be in overall charge of the tournament or championship(s) of which a match forms part.</p><p class="zh">裁判长对比赛所属的赛事或锦标赛全面负责。</p></div></div>
+<div class="c l1" id="r17.2"><b>17.2.</b><div><p class="en" lang="en">The umpire, where appointed, shall be in charge of the match, the court and its immediate surrounds. The umpire shall report to the Referee.</p><p class="zh">指派的裁判员负责该场比赛、场地及其周围区域，并向裁判长报告。</p></div></div>
+<div class="c l1" id="r17.3"><b>17.3.</b><div><p class="en" lang="en">The service judge shall call service faults made by the server should they occur (Law 9.1.2 to 9.1.8).</p><p class="zh">发球裁判员负责宣判发球员的发球违例（规则9.1.2至9.1.8）。</p></div></div>
+<div class="c l1" id="r17.4"><b>17.4.</b><div><p class="en" lang="en">A line judge shall indicate whether a shuttle landed ‘in’ or ‘out’ on the line(s) assigned.</p><p class="zh">司线员负责判定球在其分管线处的落点是“界内”还是“界外”。</p></div></div>
+<div class="c l1" id="r17.5"><b>17.5.</b><div><p class="en" lang="en">An official’s decision shall be final on all points of fact for which that official is responsible except that if,</p><p class="zh">技术官员对其职责范围内事实的裁决为最终裁决，但下列情况除外：</p></div></div>
+<div class="c l2" id="r17.5.1"><b>17.5.1.</b><div><p class="en" lang="en">in the opinion of the umpire, it is beyond reasonable doubt that a line judge has clearly made a wrong call, the umpire shall overrule the decision of the line judge.</p><p class="zh">裁判员确信司线员明显错判时，应予以纠正；</p></div></div>
+<div class="c l2" id="r17.5.2"><b>17.5.2.</b><div><p class="en" lang="en">an Instant Review System is in operation, the system in operation shall decide on any line call challenge unless an inconsistent or obviously incorrect decision is given by the system in which case the Referee shall instruct the Umpire how to proceed (BWF Statutes, Section 4.1.8).</p><p class="zh">启用即时回放系统时，挑战由系统裁定；系统结果前后矛盾或明显错误时，由裁判长指示裁判员如何处理（章程4.1.8节）。</p></div></div>
+<div class="c l1" id="r17.6"><b>17.6.</b><div><p class="en" lang="en">An umpire shall:</p><p class="zh">裁判员应：</p></div></div>
+<div class="c l2" id="r17.6.1"><b>17.6.1.</b><div><p class="en" lang="en">uphold and enforce the Laws of Badminton and, especially, call a ‘fault’ or a ‘let’ should either occur;</p><p class="zh">维护和执行规则，尤其应及时宣报“违例”或“重发球”；</p></div></div>
+<div class="c l2" id="r17.6.2"><b>17.6.2.</b><div><p class="en" lang="en">give a decision on any appeal regarding a point of dispute, if made before the next service is delivered;</p><p class="zh">对下一次发球前提出的争议申诉作出裁决；</p></div></div>
+<div class="c l2" id="r17.6.3"><b>17.6.3.</b><div><p class="en" lang="en">ensure players and spectators are kept informed of the progress of the match;</p><p class="zh">使球员和观众了解比赛进程；</p></div></div>
+<div class="c l2" id="r17.6.4"><b>17.6.4.</b><div><p class="en" lang="en">appoint or replace line judges or a service judge in consultation with the Referee;</p><p class="zh">与裁判长商议后指派或撤换司线员、发球裁判员；</p></div></div>
+<div class="c l2" id="r17.6.5"><b>17.6.5.</b><div><p class="en" lang="en">where another technical official is not appointed, arrange for that official’s duties to be carried out;</p><p class="zh">未指派其他技术官员时，安排人员履行其职责；</p></div></div>
+<div class="c l2" id="r17.6.6"><b>17.6.6.</b><div><p class="en" lang="en">where an appointed official is unsighted, carry out that official’s duties or play a ‘let’;</p><p class="zh">指派的官员视线被挡时，代行其职责或判“重发球”；</p></div></div>
+<div class="c l2" id="r17.6.7"><b>17.6.7.</b><div><p class="en" lang="en">record and report to the Referee all matters relating to Law 16; and</p><p class="zh">记录并向裁判长报告与规则16有关的一切事项；</p></div></div>
+<div class="c l2" id="r17.6.8"><b>17.6.8.</b><div><p class="en" lang="en">refer to the Referee all unsatisfied appeals on questions of law only. (Such appeals must be made before the next service is delivered or, if at the end of the match, before the side that appeals has left the court.)</p><p class="zh">仅将未解决的规则问题申诉提交裁判长（须在下一次发球前提出；比赛结束时，须在申诉方离场前提出）。</p></div></div>
+<figure><img alt="DIAGRAM D" src="data:image/png;base64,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"></figure>
+<figure><img alt="DIAGRAM E" src="data:image/png;base64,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"></figure>
+<div class="c l1"><b></b><div><p lang="en"><i>Court and service court for doubles Para badminton wheelchair Classes doubles</i></p></div></div>
+<figure><img alt="DIAGRAM F" src="data:image/png;base64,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"></figure>
+<div class="c l1"><b></b><div><p lang="en"><i>Court and service court for Para badminton singles Standing Classes playing half-court (SL 3).</i></p></div></div>
+<div class="c l1"><b></b><div><p lang="en">All other standing Classes will play standard court (Diagram A) for both singles and doubles.</p></div></div>
+</div></template>
+<script>
+const $=id=>document.getElementById(id),page=$('page');
+const skills={
+'握拍':{'正手握拍':['像握手一样握住拍柄，虎口对准拍柄窄面内侧','手指自然分开，掌心留空，击球瞬间才握紧'],'反手握拍':['拇指顶在拍柄宽面上发力','用于反手挑球、推扑和反手发球']},
+'发球':{'反手发小球':['持球于拍前，小幅向前推送','球贴网而过，落在前发球线附近'],'正手发高远球':['侧身站位，重心从后脚移到前脚','向前上方挥拍，让球飞到对方底线']},
+'击球':{'高远球':['侧身举拍，在头顶前上方的最高点击球','转体带动手臂，前臂内旋发力'],'杀球':['击球点比高远球更靠前','拍面向下压，落地后马上回中'],'吊球':['准备动作与高远球一致，迷惑对手','触球前减慢挥拍（减速），拍面略斜，从球托（羽毛球的圆头）侧面轻轻擦过（轻切），球就飞得慢、落得近'],'搓球与放网':['持拍手前伸，球越高处理越好','手指控制拍面，动作要小']},
+'步法':{'启动与回位':['对手击球瞬间轻跳分腿（启动步）','每次击球后回到中场附近'],'上网与后退':['上网最后一步用持拍侧脚跨出，脚跟先着地，有利于缓冲','后退先转髋侧身，用并步或交叉步']}};
+const drills=['新手每次练习前热身 10 分钟，重点活动肩、腕、膝、踝','对墙连续颠球或平抽，练手指发力','米字步法：从中心向六个点移动再回位'];
+
+// 动画：侧面击球轨迹 + 俯视步法。[人物x, 引拍角, 击球角, 随挥角, 弧线控制点, 落点, 飞行毫秒, 要点]
+const SHOT={
+'高远球':[45,200,75,-30,[180,-60],[385,198],1800,'在头顶前上方最高点击球，飞向对方底线'],
+'杀球':[90,200,55,-60,[170,100],[290,198],650,'起跳，击球点靠前，拍面下压'],
+'吊球':[55,200,70,10,[160,40],[232,198],1400,'动作像高远球，触球时减速轻切，落在网前'],
+'发小球':[130,-75,-45,-25,[200,105],[262,198],1300,'小幅前推，球贴网过，落在前发球线附近'],
+'发高远球':[125,-140,-50,80,[220,-80],[385,198],2000,'重心前移，向前上方挥拍到对方底线'],
+'放网':[135,-50,-25,0,[200,115],[222,198],1200,'手指控制拍面，动作小，球贴网下落'],
+'步法':null};
+let cur='正手握拍',slow=false;
+const TIP={'正手握拍':'虎口对准窄面，击球瞬间才握紧','反手握拍':'拇指顶在拍柄宽面上发力','启动':'对手击球瞬间轻跳分腿，击球后回到中场'};
+const mix=(a,b,k)=>a+(b-a)*k,clip=v=>Math.max(0,Math.min(1,v));
+const line=(a,b,c,d,w=4,col='#fff')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dot=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
+function side(t,cur){
+ const [px,a0,a1,a2,c,e,dur]=SHOT[cur],wind=900,T=t%(wind+dur+700);
+ const k=clip((T-250)/(wind-250)),f=clip((T-wind)/350),u=clip((T-wind)/dur);
+ const jump=cur==='杀球'?18*Math.sin(Math.PI*clip((T-500)/800)):0;
+ const ang=(T<wind?mix(a0,a1,k*k):mix(a1,a2,f))*Math.PI/180;
+ const hit=a1*Math.PI/180,j1=cur==='杀球'?18*Math.sin(Math.PI*.5):0;
+ const s=[px+50*Math.cos(hit),135-j1-50*Math.sin(hit)];
+ const sy=135-jump,hx=px+22*Math.cos(ang),hy=sy-22*Math.sin(ang),rx=px+44*Math.cos(ang),ry=sy-44*Math.sin(ang);
+ let bx,by;
+ if(T<wind){const serve=cur.startsWith('发');bx=s[0]+(serve?0:70*(1-T/wind));by=s[1]-(serve?0:45*(1-T/wind))}
+ else{const v=1-(1-u)**1.6,q=(i)=>(1-v)**2*s[i]+2*v*(1-v)*c[i]+v*v*e[i];bx=q(0);by=q(1)}
+ return `<rect width="400" height="220" fill="#141414"/>${line(0,200,400,200,3)}${line(200,200,200,157,3,'#f2c94c')}
+ <path d="M${s} Q${c} ${e}" fill="none" stroke="#fff" stroke-dasharray="3 5" opacity=".4"/>
+ ${line(px,sy,px,170-jump)}${line(px,170-jump,px-12,199-jump)}${line(px,170-jump,px+13,199-jump)}${dot(px+2,sy-12,9,'#fff')}${line(px,sy,px-15,sy+14)}
+ ${line(px,sy,hx,hy)}${line(hx,hy,rx,ry,2,'#f2c94c')}<ellipse cx="${px+50*Math.cos(ang)}" cy="${sy-50*Math.sin(ang)}" rx="9" ry="6" transform="rotate(${-ang*180/Math.PI} ${px+50*Math.cos(ang)} ${sy-50*Math.sin(ang)})" fill="none" stroke="#f2c94c" stroke-width="2"/>
+ ${dot(bx,by,4,'#fb923c')}`;
+}
+const ALL=[['右前场上网',175,175],['左前场上网',175,45],['右侧接杀',110,190],['左侧接杀',110,30],['右后场后退',40,175],['左后场后退',40,45]];
+function feet(t,PTS=ALL,cap=$('cap')){
+ const i=Math.floor(t/1800)%PTS.length,u=t%1800/1800,[n,x,y]=PTS[i];
+ const k=u<.15?0:u<.5?(u-.15)/.35:u<.65?1:1-(u-.65)/.35,hop=u<.15?6*Math.sin(Math.PI*u/.15):0;
+ if(cap)cap.textContent=(u<.15?'启动步：轻跳分腿':u<.65?n:'回到中心')+'（俯视图，右侧是球网）';
+ return `<rect width="400" height="220" fill="#141414"/><path d="M15 15H215V205H15Z M145 15V205 M15 110H145" fill="none" stroke="#fff" stroke-width="2"/>${line(215,8,215,212,4,'#f2c94c')}
+ ${PTS.map((p,j)=>dot(p[1],p[2],7,j===i?'#f2c94c':'#6b6a62')).join('')}${line(110,110,x,y,1,'#f2c94c')}${dot(mix(110,x,k),mix(110,y,k),12+hop,'#fb923c')}`;
+}
+let clock=0,last=performance.now();
+// 只绘制屏幕内的动画
+function loop(now){
+ clock+=Math.max(0,now-last)*(slow?.35:1);last=now;
+ page.querySelectorAll('svg[data-k]').forEach(el=>{
+  const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  const k=el.dataset.k;
+  try{el.innerHTML=k==='slice'?slice(clock):k.endsWith('握拍')?grip(clock,k==='反手握拍'):k==='启动'?ready(clock):SHOT[k]?side(clock,k):feet(clock,ALL,el.previousElementSibling)}catch(e){console.error(k,e)}
+ });
+ requestAnimationFrame(loop);
+}
+// 每个技巧条目的小动画
+function grip(t,back){
+ const u=(t%2600)/2600,g=u<.45?0:u<.65?(u-.45)/.2:u<.85?1:1-(u-.85)/.15,o=18*(1-g);
+ const f=(x,y,w,c)=>`<rect x="${x}" y="${y}" width="${w}" height="16" rx="8" fill="${c}"/>`;
+ return `<rect width="400" height="220" fill="#141414"/><ellipse cx="200" cy="48" rx="34" ry="42" fill="none" stroke="#f2c94c" stroke-width="4"/>${line(200,90,200,115,5)}<rect x="188" y="112" width="24" height="100" rx="5" fill="#ddd"/>
+ ${[140,160,180].map(y=>f(178-o,y,48,'#f2b58a')).join('')}${back?f(193,116+o/2,16+o,'#fb923c'):f(174-o,120,34,'#fb923c')+f(192+o,120,34,'#fb923c')}
+ <text x="20" y="30" fill="#fff" font-size="15">${g>.5?'击球瞬间：握紧':'准备：放松'}</text><text x="250" y="130" fill="#f2c94c" font-size="15">${back?'拇指顶住宽面':'虎口对准窄面'}</text>`;
+}
+// 吊球击球瞬间特写（俯视，向上为击球方向）：左高远球，右吊球
+function slice(t){
+ const u=(t%3200)/3200,k=clip(u/.45),after=clip((u-.45)/.55);
+ const txt=(x,y,s,col='#fff')=>`<text x="${x}" y="${y}" fill="${col}" font-size="14" text-anchor="middle">${s}</text>`;
+ const half=(x,drop)=>{
+  const y=drop?190-72*(1-(1-k)**2)-10*after:190-72*k*k-60*clip((u-.45)/.15);
+  const rx=x+(drop?-16+22*k+14*after:0),a=drop?-32:0;
+  const out=drop?after:clip((u-.45)/.18);
+  const bx=x+(drop?14*out:0),by=100-(drop?55:150)*out,flip=u<.45?0:180;
+  return `${line(x,100,x,25,1,'#6b6a62')}<g transform="translate(${rx} ${y}) rotate(${a})">${line(-34,0,34,0,6,'#f2c94c')}</g>
+  <g transform="translate(${bx} ${by}) rotate(${flip})"><path d="M-6 0L-15 -28H15L6 0Z" fill="#fff"/>${dot(0,3,8,'#fb923c')}</g>`};
+ return `<rect width="400" height="220" fill="#141414"/>${line(200,10,200,210,1,'#6b6a62')}${half(100,false)}${half(300,true)}
+ ${txt(100,18,'高远球：拍面正对')}${txt(300,18,'吊球：拍面斜切')}
+ ${txt(100,212,u<.45?'越挥越快':'用力打透，球飞得远')}${txt(300,212,u<.45?'触球前减速':'擦过球托，球慢、落得近','#f2c94c')}`;
+}
+const FRONT=[ALL[0],ALL[1],ALL[4],ALL[5]];
+function ready(t){
+ const u=(t%2400)/2400,hop=u<.3?0:u<.45?Math.sin(Math.PI*(u-.3)/.15):0,k=u<.45?0:u<.65?(u-.45)/.2:u<.75?1:1-(u-.75)/.25;
+ return `<rect width="400" height="220" fill="#141414"/>${line(200,10,200,210,4,'#f2c94c')}${dot(320,110,13,'#fff')}${dot(mix(100,150,k),mix(110,50,k),13+7*hop,'#fb923c')}
+ ${dot(mix(310,150,clip((u-.3)/.35)),mix(110,50,clip((u-.3)/.35)),5,'#f2c94c')}<text x="20" y="200" fill="#fff" font-size="15">${u<.3?'盯住对手':u<.45?'对手击球：分腿轻跳':u<.75?'移动击球':'回到中场'}</text>`;
+}
+const MINI={'吊球':slice};
+// 右侧技巧 → 左侧演示
+const LINK={'正手握拍':'正手握拍','反手握拍':'反手握拍','反手发小球':'发小球','正手发高远球':'发高远球','高远球':'高远球','杀球':'杀球','吊球':'吊球','搓球与放网':'放网','启动与回位':'启动','上网与后退':'步法'};
+function item(g,n,t){
+ const k=LINK[n],pic=(key,box)=>`<svg data-k="${key}" viewBox="${box}" role="img" aria-label="${n}动作演示"></svg>`;
+ return `<section class="item" id="k-${k}" data-k2="${k}"><h2 class="ttl"><small>${g}</small>${n}</h2><div class="body"><div><p class="cap">${SHOT[k]?SHOT[k][7]:TIP[k]||''}</p>${pic(k,k==='步法'?'0 0 230 220':'0 0 400 220')}</div><div class="card"><ul>${t.map(x=>`<li>${x}</li>`).join('')}</ul>${n==='吊球'?pic('slice','0 0 400 220'):''}</div></div></section>`;
+}
+// 规则与测验的循环动画
+const svg=(body,label)=>`<svg viewBox="0 0 400 160" role="img" aria-label="${label}" style="border-radius:10px;background:#141414;max-height:220px">${body}</svg>`;
+const an=(a,v,d=2.4)=>`<animate attributeName="${a}" values="${v}" dur="${d}s" repeatCount="indefinite"/>`;
+const fly=(p,d=2)=>`<circle r="7" fill="#fb923c"><animateMotion path="${p}" dur="${d}s" repeatCount="indefinite"/></circle>`;
+const tx=(x,y,s,z=16)=>`<text x="${x}" y="${y}" fill="#fff" font-size="${z}" text-anchor="middle">${s}</text>`;
+const net=`<path d="M10 140H390 M200 140V70" stroke="#fff" stroke-width="3" fill="none"/>`;
+const flash=(x,y,s,b)=>`<g opacity="0">${tx(x,y,s,48)}<animate attributeName="opacity" values="${b}" calcMode="discrete" dur="3s" repeatCount="indefinite"/></g>`;
+const height=net+`<path d="M10 100H190" stroke="#f2c94c" stroke-dasharray="6 4"/>${tx(50,92,'1.15 米')}`+fly('M80 120 Q180 0 310 140');
+const lineBall=`<path d="M10 120H300" stroke="#fff" stroke-width="3"/><path d="M300 30V150" stroke="#f2c94c" stroke-width="8"/>`+fly('M60 30 Q200 0 300 120')+tx(150,145,'球落在线上');
+const nets=net+`<path d="M200 70V140" stroke="#f2c94c" stroke-width="4"/>${tx(200,45,'网中央有多高？')}<path d="M220 70V140" stroke="#fb923c" stroke-width="3">${an('d','M220 140V140;M220 70V140;M220 70V140')}</path>`;
+const RULE=[
+ flash(130,90,'13','1;0;0')+flash(130,90,'14','0;1;1')+flash(270,90,'14','1;1;1')+tx(200,85,':',40)+tx(200,140,'14 平：须领先 2 分'),
+ height,
+ net+fly('M60 110 Q150 20 198 90 L198 138')+tx(290,60,'没过网 = 违例'),
+ `<rect x="40" y="25" width="320" height="110" fill="none" stroke="#fff" stroke-width="2"/><path d="M200 18V142" stroke="#f2c94c" stroke-width="4"/><path d="M40 150H360" stroke="#fb923c" stroke-width="4" stroke-dasharray="320">${an('stroke-dashoffset','320;0;0',3)}</path>${tx(120,85,'长 13.40 米')}${tx(285,85,'宽 6.10 米')}`];
+const QA=[
+ tx(200,95,'一局 ? 分',40)+fly('M60 40 Q200 0 340 40 Q200 0 60 40',3),
+ flash(200,90,'19 : 20','1;0;0')+flash(200,90,'20 : 20','0;1;1')+tx(200,135,'接下来怎样？'),
+ `<path d="M80 20H320V140H80Z M80 80H320" stroke="#fff" fill="none"/>${tx(200,55,'哪个区？')}${tx(200,115,'哪个区？')}${tx(40,85,'7 分',24)}`+fly('M100 80 L300 80'),
+ lineBall,nets,
+ net+`<circle cx="90" cy="85" r="10" fill="#fff"/><path d="M90 95V120L78 140 M90 120L102 140" stroke="#fff" stroke-width="4" fill="none"/>`+fly('M340 120 Q230 -30 105 60')+tx(290,40,'在哪里击球？')];
+// 规则分支：[分类, 主题, 文字, 动画, 动画说明]
+const court=`<path d="M80 15H320V145H80Z M80 80H320" fill="none" stroke="#fff" stroke-width="2"/><path d="M200 8V152" stroke="#f2c94c" stroke-width="4"/>`;
+const ul=(...a)=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const show=(body,v,d=4)=>`<g>${body}<animate attributeName="opacity" values="${v}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>`;
+const path=(d,c='#fff',w=3,extra='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+const man=(x,y,c='#fff')=>`<circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`+path(`M${x} ${y+10}V${y+38}L${x-12} ${y+55}M${x} ${y+38}L${x+12} ${y+55}`,c,4);
+const move=(body,v,d=4)=>`<g>${body}<animateTransform attributeName="transform" type="translate" values="${v}" dur="${d}s" repeatCount="indefinite"/></g>`;
+const hang=net+fly('M60 80 Q150 20 205 72')+tx(300,45,'挂网 → 重发');
+const RT=[
+['计分','开赛与先发球',ul('赛前掷挑边器，赢方在“发球权”和“场区”中选一项，另一方在余下一项中选择','上一局的胜方，下一局先发球'),()=>court+man(120,50,'#fb923c')+man(280,50)+show(tx(200,157,'赢方：选发球权或场区',14),'1;0')+show(tx(200,157,'上一局胜方先发球',14)+fly('M130 60Q200 0 270 90',2),'0;1'),'先定发球权和场区'],
+['计分','胜负与加分',`<p>3×15 新制从 2027 年 1 月 4 日起实施。各国协会、俱乐部和地方联赛的国内比赛仍可使用 21 分制。</p><table><tr><th></th><th>15 分制（新）</th><th>21 分制</th></tr><tr><td>胜场</td><td>三局两胜</td><td>三局两胜</td></tr><tr><td>加分</td><td>14 平后须领先 2 分</td><td>20 平后须领先 2 分</td></tr><tr><td>封顶</td><td>21 分</td><td>30 分</td></tr></table>`+ul('15 分制打到 20 平时，先得第 21 分者胜（21:20）'),()=>show(tx(200,95,'14 : 14',48),'1;0;0')+show(tx(200,95,'15 : 14',48)+tx(200,135,'只领先 1 分，继续'),'0;1;0')+show(tx(200,95,'16 : 14',48)+tx(200,135,'领先 2 分，赢下本局'),'0;0;1'),'15 分制：14 平后须领先 2 分'],
+['计分','休息与换边',ul('局中休息：领先方到 8 分时（21 分制为 11 分），不超过 60 秒','局间休息不超过 120 秒','每局结束后交换场区','决胜局领先方到 8 分时换边（21 分制为 11 分）'),()=>court+move(man(130,50,'#fb923c'),'0 0;0 0;140 0;140 0;0 0',6)+move(man(270,50),'0 0;0 0;-140 0;-140 0;0 0',6)+tx(200,157,'决胜局 8 分：换边',14),'决胜局到 8 分时双方换边'],
+['发球','发球区',ul('每球得分，赢球方发球','发球方分数为 0 或偶数时，在右发球区发球','奇数时在左发球区发球','发向对角的发球区'),()=>court+show(tx(40,85,'偶数',18)+fly('M110 112L290 48',3),'1;0',6)+show(tx(40,85,'奇数',18)+fly('M110 48L290 112',3),'0;1',6),'偶数右区、奇数左区'],
+['发球','双打换位',ul('只有发球方得分时，发球方两人才交换左右发球区','接发球方赢得回合：得 1 分并获得发球权，双方都不换位'),()=>court+move(man(130,22,'#fb923c'),'0 0;0 0;0 65;0 65')+move(man(130,87,'#f2c94c'),'0 0;0 0;0 -65;0 -65')+man(270,22)+man(270,87)+tx(40,85,'得分',18),'发球方得分后，两人换位'],
+['发球','击球高度',ul('击球瞬间，整个球须低于距地面 1.15 米'),()=>height,'球在 1.15 米线以下击出'],
+['发球','脚与挥拍',ul('两脚都要有部分着地且不移动，不能踩线（接发球员也一样）','球拍须连续向前挥动','放球时不得使球旋转，球拍应先击中球托'),()=>path('M10 140H390')+path('M250 130V150','#f2c94c',8)+man(150,85)+path('M150 100L185 108','#f2c94c',4)+show(tx(200,40,'脚着地不动 ✓'),'1;0')+move(show(man(80,85,'#fb923c')+tx(200,40,'脚移动 ✗'),'0;1'),'0 0;0 0;0 0;40 -10'),'发出球之前，脚不能离地或移动'],
+['违例','发球违例',`<p>回合立即结束，对方得 1 分，并由对方发球（对方本来就在发球则继续发）。没有裁判时，双方应停球确认。</p>`+ul('击球过高、脚违例或挥拍不连续','没先击中球托，或没打到球','发球挂在网上，或被接发球员的同伴击中'),()=>net+fly('M60 110Q150 20 198 75V138')+show(tx(290,50,'违例，对方得分'),'0;1',2),'发球挂网是违例，不是重发'],
+['违例','界内与界外',ul('球落在界线上算界内','球落在界外是违例','球碰到天花板或墙壁是违例'),()=>path('M10 120H280')+path('M280 30V150','#f2c94c',8)+show(fly('M50 40Q180 0 280 120',2)+tx(150,145,'压线：界内'),'1;0')+show(fly('M50 40Q220 0 340 130',2)+tx(150,145,'出线：界外'),'0;1'),'压线算界内'],
+['违例','球没过网',ul('球没有过网是违例'),()=>net+fly('M60 110Q150 20 198 90V138')+tx(300,45,'没过网'),'球落回本方，判违例'],
+['违例','球触身体',ul('球碰到身体或衣服是违例'),()=>net+man(310,85)+fly('M60 100Q190 0 310 105')+tx(300,45,'碰到身体'),'身体或衣服触球，判违例'],
+['违例','触网与越网',ul('比赛中球拍、身体或衣服触网是违例','不能过网击球；击球点在本方、球拍随球过网除外','从网下侵入并干扰对方是违例'),()=>net+man(100,85)+move(path('M110 100L170 75','#f2c94c',5)+`<ellipse cx="182" cy="70" rx="14" ry="9" fill="none" stroke="#f2c94c" stroke-width="3"/>`,'0 0;6 0;6 0;0 0',3)+show(tx(290,50,'球拍触网 ✗'),'0;1;1;0',3),'球拍碰到球网即违例'],
+['违例','干扰对手',ul('阻挡对方合法的过网击球','用喊叫、手势等分散对方注意'),()=>net+man(110,85)+man(290,85,'#fb923c')+show(tx(110,45,'喊！',28)+path('M135 75L170 60M138 90H175','#f2c94c'),'1;0;1;0',2),'故意干扰对手判违例'],
+['违例','持球与连击',ul('球停在拍上被拖带是违例','同一人连续击中两次是违例','双打时与同伴先后各击一次是违例','一次挥拍中先后碰拍框和拍弦不算违例'),()=>net+man(60,85)+man(120,85,'#f2c94c')+fly('M340 50Q200 0 75 80Q105 10 135 80Q190 10 340 120',3)+tx(100,35,'两人各击一次 ✗'),'本方只能击一次球'],
+['重发球','未准备与意外',`<p>重发球不得分，由原发球员重发。</p>`+ul('接发球员没准备好就发球（尝试回击则算已准备好）','双方同时违例','球托与羽毛完全分离','场外干扰等意外情况'),()=>court+man(120,50,'#fb923c')+man(280,50)+show(tx(280,35,'还没好！'),'1;1;0',3)+show(tx(200,157,'重发球',18),'0;1;1',3),'接发球员未准备好，重发'],
+['重发球','回合中挂网',ul('回合中（发球除外）球过网后挂在网上，重发球','发球时挂网则是违例'),()=>hang,'球过网后挂住，重发'],
+['场地','长与宽',ul('长 13.40 米','双打宽 6.10 米','单打宽 5.18 米'),()=>path('M40 20H360V140H40Z M200 14V146','#fff',2)+show(path('M40 32H360M40 128H360','#f2c94c')+tx(120,85,'单打宽 5.18 米'),'1;0')+show(path('M40 20H360M40 140H360','#fb923c')+tx(120,85,'双打宽 6.10 米'),'0;1')+tx(285,85,'长 13.40 米'),'单打窄、双打宽'],
+['场地','球网高度',ul('中央 1.524 米','双打边线处 1.55 米'),()=>path('M60 140V45M340 140V45M20 140H380')+path('M60 45Q200 65 340 45','#f2c94c',4)+show(tx(60,30,'1.55 米')+tx(340,30,'1.55 米'),'1;0')+show(tx(200,40,'1.524 米'),'0;1'),'网中央略低于两端'],
+['场地','网柱与场地线',ul('网柱高 1.55 米','无论单打还是双打，网柱都放在双打边线上','场地线宽 40 毫米'),()=>path('M40 140H360')+path('M70 140V45M330 140V45','#f2c94c',6)+path('M70 50H330')+tx(70,32,'1.55 米')+tx(330,32,'1.55 米')+tx(200,100,'网柱立在双打边线上',14)+tx(200,157,'线宽 40 毫米',14),'网柱位置单双打相同'],
+['场地','发球线',ul('前发球线距球网 1.98 米','单打发球区到底线','双打发球区的后界在底线内 0.76 米'),()=>path('M30 20H370V140H30Z M30 80H140M260 80H370M140 20V140M260 20V140M200 14V146','#fff',2)+show(path('M260 20V140','#fb923c',6)+tx(200,157,'前发球线：距网 1.98 米',14),'1;0;0',6)+show(path('M370 20V140','#fb923c',6)+tx(200,157,'单打后界：底线',14),'0;1;0',6)+show(path('M345 20V140','#f2c94c',6)+tx(200,157,'双打后界：底线内 0.76 米',14),'0;0;1',6),'高亮线是当前说明的边界']];
+const tabs={
+技巧(){tabs.规则();const rules=page.innerHTML;
+ page.innerHTML=`<div class="row slowbar"><button data-slow aria-pressed="${slow}">慢放</button></div>`+Object.entries(skills).map(([g,o])=>Object.entries(o).map(([n,t])=>item(g,n,t)).join('')).join('')+`<section class="card"><h2>练习建议</h2><ul>${drills.map(x=>`<li>${x}</li>`).join('')}</ul></section><div id="rulesTop">`+rules+`</div>`},
+规则(){page.innerHTML=RT.map(([g,n,h,pic,c],i)=>`<section class="item" id="k-r${i}" data-k2="r${i}"><h2 class="ttl"><small>${g}</small>${n}</h2><div class="body"><div><p class="cap">${c}</p>${svg(pic(),n+'动画')}</div><div class="card">${h}</div></div></section>`).join('')},
+记分(){draw()},
+测验(){menu()},
+规则原文(){page.innerHTML=$('laws').innerHTML}};
+let max=15,dbl=false,s=[0,0],server=0,log=[],g=[0,0];
+const winner=()=>{const cap=max===15?21:30;return [0,1].find(i=>s[i]>=cap||(s[i]>=max&&s[i]-s[1-i]>=2))};
+function draw(){
+ const w=winner(),right=s[server]%2===0,names=['甲方','乙方'];
+ // 左半场为甲方（面向右），右半场为乙方（面向左）
+ const w0=dbl?120:140,sx=server?250:(dbl?30:10),low=server?!right:right,sy=low?90:(dbl?10:20),h=dbl?80:70;
+ const rx=server?(dbl?30:10):250,ry=low?(dbl?10:20):90;
+ const mid=max===15?8:11,last=log[log.length-1],won=g.map((v,i)=>v+(w===i?1:0)),over=won.includes(2);
+ const tip=w===undefined&&last&&s[server]===mid&&s[1-server]<mid&&last[server]===mid-1?`${mid} 分：局中休息${g[0]&&g[1]?'，决胜局交换场区':''}`:w!==undefined?(over?`比赛结束，${names[w]} ${won[w]}:${won[1-w]} 获胜`:'本局结束，下一局交换场区'):'';
+ page.innerHTML=`<div class="cols"><div><div class="row">${[15,21].map(n=>`<button data-max="${n}" aria-pressed="${max===n}">${n} 分制</button>`).join('')}<button data-dbl aria-pressed="${dbl}">${dbl?'双打':'单打'}</button></div>
+<div class="score">${s.map((v,i)=>`<button data-p="${i}" class="${server===i?'srv':''}" aria-label="${names[i]}得分，当前 ${v} 分">${v}<small>${names[i]}${server===i?' 发球':''}，胜 ${won[i]} 局</small></button>`).join('')}</div>
+<p aria-live="polite"><b>${w!==undefined?names[w]+'赢得本局':names[server]+'在'+(right?'右':'左')+'发球区发球'}</b>。点比分给赢球方加分。</p>${tip?`<p class="tip" role="status">${tip}</p>`:''}
+<div class="row"><button data-undo>撤销</button><button data-full>${page.classList.contains('full')?'退出全屏':'全屏'}</button><button data-reset>${w===undefined?'重开本局':over?'新比赛':'下一局'}</button></div></div><div>
+<p>${dbl?'黄色为双打发球区：比单打宽，后界更靠前。':'黄色为单打发球区：到单打边线和底线。'}</p>
+<svg viewBox="0 0 400 180" role="img" aria-label="场地发球区示意图"><rect width="400" height="180" fill="#1c1c1a"/>
+<rect x="${sx}" y="${sy}" width="${w0}" height="${h}" fill="#f2c94c"/><rect x="${rx}" y="${ry}" width="${w0}" height="${h}" fill="#f2c94c" opacity=".4"/>
+<path d="M10 10H390V170H10Z M10 20H390 M10 160H390 M10 90H150 M250 90H390 M150 10V170 M250 10V170 M30 10V170 M370 10V170" fill="none" stroke="#fff" stroke-width="2"/><path d="M200 4V176" stroke="#fff" stroke-width="5" stroke-dasharray="6 3"/>
+<text x="${sx+w0/2}" y="${sy+36}" text-anchor="middle" fill="#1a0d03">发球</text><text x="${rx+w0/2}" y="${ry+36}" text-anchor="middle" fill="#fff">接发</text>${fly(`M${sx+w0/2} ${sy+15} Q200 -20 ${rx+w0/2} ${ry+45}`,1.6)}</svg></div></div>`;
+}
+page.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.m){const box=b.closest('.laws');box.className='laws m-'+d.m;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);return}
+ if(d.slow!==undefined){slow=!slow;b.setAttribute('aria-pressed',slow);return}
+ if(d.a!==undefined)return answer(+d.a);
+ if(d.next!==undefined){qi++;return quiz()}
+ if(d.sec!==undefined)return start(+d.sec);
+ if(d.restart!==undefined){delete prog[SEC[sec].name];keepProg();return start(sec)}
+ if(d.wrong!==undefined)return start(sec,wrong);
+ if(d.menu!==undefined){menu();return scrollTo(0,0)}
+ if(d.clear!==undefined){best={};save();return menu()}
+ if(d.p!==undefined){if(winner()!==undefined)return;log.push([...s,server]);server=+d.p;s[server]++}
+ else if(d.undo!==undefined){const l=log.pop();if(l){s=[l[0],l[1]];server=l[2]}}
+ else if(d.max||d.reset!==undefined){const win=winner();server=d.max?0:(win!==undefined?win:0);if(d.max){max=+d.max;g=[0,0]}else if(win!==undefined){g[win]++;if(g[win]===2)g=[0,0]}s=[0,0];log=[]}
+ else if(d.dbl!==undefined){dbl=!dbl}
+ else return;
+ draw();
+};
+// [题目, 选项, 正确序号, 解释]
+const Q=[
+['2027 年新制下，一局打到多少分？',['11 分','15 分','21 分'],1,'新制为三局两胜，每局 15 分。'],
+['15 分制下打到 20 平，接下来怎样？',['须领先 2 分','下一分决胜','重赛本局'],1,'封顶 21 分。'],
+['发球方得分为 7，应在哪边发球？',['右发球区','左发球区','任意一边'],1,'奇数分在左侧发球。'],
+['球落在界线上算什么？',['界内','界外','重发'],0,'压线算界内。'],
+['网中央的高度是多少？',['1.55 米','1.524 米','1.15 米'],1,'边线处 1.55 米，中央 1.524 米。'],
+['高远球的理想击球点在哪？',['头顶前上方最高点','身体后方','腰部高度'],0,'高点、靠前，才能充分发力。']];
+Q.push(
+['决胜局中，一方先到几分时交换场区？（15 分制）',['8 分','11 分','不换'],0,'第三局先得 8 分时换边。'],
+['单打场地有多宽？',['6.10 米','5.18 米','13.40 米'],1,'6.10 米是双打宽度。'],
+['吊球触球时应该怎样？',['全力加速','减速轻切','停住球拍不动'],1,'准备动作像高远球，触球前减速。']);
+QA.push(net+tx(200,45,'决胜局何时换边？')+fly('M60 110 Q200 -10 340 110 Q200 -10 60 110',3),
+ `<path d="M100 20H300V140H100Z" stroke="#fff" fill="none"/>`+tx(200,85,'单打宽度？'),
+ net+fly('M60 60 Q190 0 260 138')+tx(100,130,'吊球'));
+Q.push(
+['15 分制下打到 14 平，怎样才能赢下这一局？',['下一分决胜','领先 2 分，或先到 21 分','先到 17 分'],1,'14 平后须领先 2 分；若到 20 平，先得第 21 分者胜。'],
+['15 分制下，每局的局中休息在什么时候？',['领先方到 8 分时','领先方到 11 分时','双方合计 15 分时'],0,'领先方得 8 分时休息，不超过 60 秒。'],
+['发球击球瞬间，球的高度有什么要求？',['低于发球员肩部即可','整个球低于 1.15 米','没有高度限制'],1,'整个球须低于距场地地面 1.15 米。'],
+['从发球开始到球发出，发球员的脚可以怎样？',['向前跨一步','抬起后脚','两脚都有部分着地且不移动'],2,'接发球员也一样，两脚都不能离地或移动。'],
+['回合中（非发球时）球过网后挂在网上，怎么判？',['击球方得分','重发球','对方得分'],1,'接发球之后出现这种情况判重发球。']);
+QA.push(
+ flash(200,90,'14 : 14','1;1;1')+tx(200,135,'怎样才算赢？'),
+ tx(200,85,'什么时候休息？',24)+fly('M60 40 Q200 0 340 40 Q200 0 60 40',3),
+ net+fly('M80 120 Q180 0 310 140')+tx(80,60,'多高？'),
+ `<path d="M10 140H390" stroke="#fff" stroke-width="3"/>`+tx(200,85,'发球时脚怎么放？',22),
+ net+fly('M60 80 Q150 20 205 72')+tx(300,45,'挂网了'));
+// 分节测验：原有题目按序号归节，新增题目的正确项写在第一个（显示时打乱）
+const OLD={"计分与换边": [0, 1, 6, 9, 10], "发球与站位": [2, 11, 12], "违例与重发球": [3, 13], "场地与器材": [4, 7], "技术动作": [5, 8], "步法与训练": []};
+const NEW={"计分与换边":[["正式比赛一般采用几局几胜？",["三局两胜","五局三胜","一局定胜负"],0,"新制仍是三局两胜。"],["15 分制下打到 20 平，最终比分只能是？",["21:20","22:20","20:21 后继续打"],0,"20 平时先得第 21 分者胜。"],["上一局的胜方，下一局怎样？",["先发球","先接发球","重新掷挑边器"],0,"一局的胜方在下一局先发球。"],["两局之间的间歇最长多少秒？",["120 秒","60 秒","180 秒"],0,"局间不超过 120 秒，局中不超过 60 秒。"],["赛前掷挑边器，赢方可以选择什么？",["发球权或场区其中一项","发球权和场区两项","直接得 1 分"],0,"赢方选一项，输方在余下一项中选择。"]],"发球与站位":[["发球时球拍应首先击中哪里？",["球托","羽毛","哪里都可以"],0,"放球时不得使球旋转，球拍应先击中球托。"],["单打发球方得 0 分时站在哪个发球区？",["右发球区","左发球区","任选"],0,"0 和偶数在右区。"],["双打中，什么时候两名球员交换发球区？",["本方发球并得分时","接发球得分时","每一分之后"],0,"只有本方发球并得分才换位。"],["双打接发球方赢得回合后会怎样？",["得 1 分并获得发球权","只获得发球权不得分","发球方重新发球"],0,"每球得分，赢球方发球。"],["发球过程中，球拍应怎样运动？",["连续向前挥动","可以停顿做假动作","先向后再停住"],0,"从发球开始到发出，球拍须连续向前。"]],"违例与重发球":[["回合中球拍触到球网，怎么判？",["违例","重发球","继续比赛"],0,"球拍、身体、衣服触网都是违例。"],["发球时接发球员没准备好（也没回击），怎么判？",["重发球","发球方得分","接发球方得分"],0,"接发球员未准备好时不得发球。"],["比赛中球托与羽毛完全分离，怎么判？",["重发球","击球方得分","对方得分"],0,"球体解体判重发球。"],["同一方队员和同伴先后各击球一次才过网，怎么判？",["违例","合法","重发球"],0,"被球员和同伴连续击中是违例。"],["发球时球挂在网顶停住，怎么判？",["发球违例","重发球","发球方得分"],0,"发球时挂网算违例，回合中则重发。"],["球碰到了球员的衣服，怎么判？",["该球员违例","重发球","继续比赛"],0,"球触及身体或衣服是违例。"],["一次挥拍中球先碰拍框再碰拍弦，怎么判？",["不算违例","连击违例","重发球"],0,"同一次挥拍中先后触及拍头和拍弦面不违例。"]],"场地与器材":[["球场全长是多少？",["13.40 米","11.88 米","15.00 米"],0,"单打、双打场地长度相同。"],["前发球线距球网多远？",["1.98 米","1.55 米","0.76 米"],0,"前发球线距网 1.98 米。"],["网柱高多少？",["1.55 米","1.524 米","1.80 米"],0,"网柱高 1.55 米。"],["单打时网柱放在哪里？",["双打边线上","单打边线上","场外 1 米处"],0,"无论单双打，都放在双打边线上。"],["场地线宽多少？",["40 毫米","20 毫米","75 毫米"],0,"线宽 40 毫米。"],["双打发球区的后界在哪里？",["底线内 0.76 米的线","底线","前发球线后 1 米"],0,"双打发球区比单打的短。"]],"技术动作":[["正手握拍时，虎口应对准哪里？",["拍柄窄面内侧","拍柄宽面正中","拍柄底部"],0,"像握手一样握拍。"],["反手发力主要靠哪根手指顶住宽面？",["拇指","食指","小指"],0,"拇指顶在拍柄宽面上。"],["握拍什么时候握紧？",["击球瞬间","全程紧握","击球之后"],0,"平时放松，击球瞬间才握紧。"],["反手发小球的要点是？",["小幅向前推送","大力挥臂","高高抛球再打"],0,"球贴网过，落在前发球线附近。"],["正手发高远球时重心怎样移动？",["从后脚移到前脚","从前脚移到后脚","一直在后脚"],0,"侧身站位，向前上方挥拍。"],["杀球的击球点与高远球相比？",["更靠前","更靠后","更低到腰部"],0,"击球点靠前，拍面下压。"],["搓球与放网时应怎样？",["手指控制，动作要小","抡大臂发力","等球落到很低再打"],0,"球越高处理越好。"]],"步法与训练":[["启动步应在什么时候做？",["对手击球瞬间","自己击球瞬间","球落地后"],0,"对手击球时轻跳分腿。"],["每次击球后应回到哪里？",["中场附近","网前","底线"],0,"回中场便于应对下一球。"],["上网最后一步用哪只脚跨出？",["持拍侧脚","非持拍侧脚","双脚跳"],0,"脚跟先着地。"],["上网跨步时哪里先着地？",["脚跟","脚尖","前脚掌外侧"],0,"脚跟先着地有利于缓冲。"],["后退击球时首先做什么？",["转髋侧身","正面倒退跑","原地后仰"],0,"再用并步或交叉步后退。"],["米字步法是怎样练的？",["从中心向六个点移动再回位","沿边线绕圈跑","原地高抬腿"],0,"覆盖前场、中场两侧和后场。"],["新手练习前建议热身多久？",["10 分钟","1 分钟","不用热身"],0,"重点活动肩、腕、膝、踝。"],["对墙连续颠球或平抽主要练什么？",["手指发力","腿部爆发力","长跑耐力"],0,"有助于掌握握拍发力。"]]};
+NEW['违例与重发球'].push(["击出的球没有过网，怎么判？",["违例","重发球","继续比赛"],0,"球没有过网是违例。"],["回合中用喊叫分散对方注意，怎么判？",["违例","重发球","不处罚"],0,"喊叫或手势干扰对方是违例。"]);
+const SEC=Object.entries(OLD).map(([name,ids])=>({name,list:[...ids.map(i=>[...Q[i],QA[i]]),...NEW[name]]}));
+const need=n=>Math.ceil(n*.8);
+let best={};try{best=JSON.parse(localStorage.getItem('bd-quiz'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('bd-quiz',JSON.stringify(best))}catch(e){}};
+let sec=0,run=[],qi=0,right=0,wrong=[];
+// 未做完的小节进度：按题序记录本轮每题对错
+let prog={};try{prog=JSON.parse(localStorage.getItem('bd-prog'))||{}}catch(e){}
+const keepProg=()=>{try{localStorage.setItem('bd-prog',JSON.stringify(prog))}catch(e){}};
+function menu(){
+ const done=SEC.filter(x=>best[x.name]>=need(x.list.length)).length;
+ page.innerHTML=`<h2>分节测验：已过关 ${done} / ${SEC.length} 节</h2><p>每节单独测试，答对八成即过关，顺序任选。</p>${SEC.map((x,i)=>{const b=best[x.name],n=x.list.length,d=x.list.filter(q=>rec[q[0]]),ok=d.filter(q=>rec[q[0]].ok).length,p=prog[x.name];return `<button class="opt" data-sec="${i}"><b>${i+1}. ${x.name}</b><br>${n} 题，答对 ${need(n)} 题过关。${b===undefined?'未测':(b>=need(n)?'✅ 已过关':'未过关')+'，最高 '+b+' 题'}<br>${d.length?`已答 ${d.length}/${n}，答对 ${ok} 题，正确率 ${Math.round(ok/d.length*100)}%`:'暂无答题记录'}${p?`<br>本轮做到 ${p.length}/${n}，点击继续`:''}</button>`}).join('')}<button data-clear>清除成绩</button>`;
+}
+function start(i,list){sec=i;run=list||SEC[i].list;const p=list?[]:prog[SEC[i].name]||[];qi=p.length;right=p.filter(Boolean).length;wrong=run.filter((_,k)=>p[k]===false);quiz();scrollTo(0,0)}
+function quiz(){
+ const x=SEC[sec],full=run===x.list;
+ if(qi>=run.length){
+  const ok=right>=need(run.length);
+  if(full){best[x.name]=Math.max(right,best[x.name]||0);save()}
+  page.innerHTML=`<h2>${x.name}：答对 ${right} / ${run.length} 题</h2><p>${!full?'错题练习不计入过关成绩。':ok?'本节过关！':'还差 '+(need(run.length)-right)+' 题过关。'}</p>${wrong.length?'<button data-wrong>只练错题</button>':''}<button data-sec="${sec}">重测本节</button>${sec+1<SEC.length?`<button data-sec="${sec+1}">下一节</button>`:''}<button data-menu>返回小节列表</button>`;return}
+ const [q,o,,,pic]=run[qi],order=o.map((_,i)=>i).sort(()=>Math.random()-.5);
+ page.innerHTML=`<div class="bar"><i style="width:${(qi+1)/run.length*100}%"></i></div><p>${x.name}${full?'':'（错题练习）'}</p><h2>${qi+1}/${run.length}　${q}</h2>${pic?`<div style="max-width:400px;margin:auto">${svg(pic,'题目动画')}</div>`:''}${order.map(i=>`<button class="opt" data-a="${i}">${o[i]}</button>`).join('')}<div id="fb" aria-live="polite"></div><button data-menu>返回小节列表</button>${full&&qi?'<button data-restart>本节从头做</button>':''}`;
+}
+function answer(i){
+ const [,,c,why]=run[qi];record(run[qi][0],i===c);if(i===c)right++;else wrong.push(run[qi]);
+ const x=SEC[sec];if(run===x.list){(prog[x.name]=prog[x.name]||[])[qi]=i===c;if(qi+1>=run.length){delete prog[x.name];best[x.name]=Math.max(right,best[x.name]||0);save()}keepProg()}
+ page.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const j=+b.dataset.a;if(j===c)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+ $('fb').innerHTML=`<p>${i===c?'答对了。':'答错了。'}${why}</p><button data-next>${qi+1<run.length?'下一题':'查看成绩'}</button>`;
+}
+// 分支内测验、折叠与答题汇总
+// 各节题目依次对应的分支
+const AT={'计分与换边':'胜负与加分,胜负与加分,休息与换边,胜负与加分,休息与换边,胜负与加分,胜负与加分,开赛与先发球,休息与换边,开赛与先发球',
+'发球与站位':'发球区,击球高度,脚与挥拍,脚与挥拍,发球区,双打换位,双打换位,脚与挥拍',
+'违例与重发球':'界内与界外,回合中挂网,触网与越网,未准备与意外,未准备与意外,持球与连击,发球违例,球触身体,持球与连击,球没过网,干扰对手',
+'场地与器材':'球网高度,长与宽,长与宽,发球线,网柱与场地线,网柱与场地线,网柱与场地线,发球线',
+'技术动作':'高远球,吊球,正手握拍,反手握拍,正手握拍,反手发小球,正手发高远球,杀球,搓球与放网',
+'步法与训练':'启动与回位,启动与回位,上网与后退,上网与后退,上网与后退,启动与回位,练习建议,练习建议'};
+const ALLQ=SEC.flatMap(x=>x.list.map((q,i)=>({q,sec:x.name,at:AT[x.name].split(',')[i]})));
+let rec={};try{rec=JSON.parse(localStorage.getItem('bd-rec'))||{}}catch(e){}
+const keepRec=()=>{try{localStorage.setItem('bd-rec',JSON.stringify(rec))}catch(e){}};
+function record(id,ok){const r=rec[id]||{n:0,w:0};r.n++;if(!ok)r.w++;r.ok=ok;rec[id]=r;keepRec()}
+const qbox=id=>{const [q,o]=ALLQ[id].q;return `<div class="q"><p><b>${q}</b></p>${o.map((_,i)=>i).sort(()=>Math.random()-.5).map(i=>`<button class="opt" data-iq="${id}" data-o="${i}">${o[i]}</button>`).join('')}<p aria-live="polite"></p></div>`};
+const count=ids=>{const d=ids.filter(i=>rec[ALLQ[i].q[0]]);return `测一测：${ids.length} 题，已答 ${d.length}，错 ${d.filter(i=>!rec[ALLQ[i].q[0]].ok).length}`};
+const nameOf=el=>el.querySelector('h2').lastChild.textContent.trim();
+const shut=new Set();
+function setShut(el,v){el.classList.toggle('shut',v);v?shut.add(nameOf(el)):shut.delete(nameOf(el));el.querySelector('h2').setAttribute('aria-expanded',!v)}
+function decorate(){
+ 
+ const drill=[...page.children].find(x=>x.matches('section.card'));
+ if(drill){drill.className='item';drill.id='k-drill';drill.dataset.k2='drill';drill.innerHTML=`<h2 class="ttl"><small>步法</small>练习建议</h2><div class="body" style="display:block">${drill.querySelector('ul').outerHTML}</div>`}
+ page.querySelectorAll('.item').forEach(el=>{
+  const n=nameOf(el),ids=ALLQ.map((x,i)=>x.at===n?i:-1).filter(i=>i>=0),h=el.querySelector('h2');
+  h.tabIndex=0;h.setAttribute('role','button');setShut(el,shut.has(n));
+  if(ids.length)el.insertAdjacentHTML('beforeend',`<details class="iq" data-ids="${ids}"><summary>${count(ids)}</summary>${ids.map(qbox).join('')}</details>`);
+ });
+}
+const scrollPage=tabs.技巧;tabs.技巧=()=>{scrollPage();decorate()};
+const summary=()=>{
+ const done=ALLQ.map((x,i)=>i).filter(i=>rec[ALLQ[i].q[0]]),right=done.filter(i=>rec[ALLQ[i].q[0]].ok),bad=done.filter(i=>!rec[ALLQ[i].q[0]].ok);
+ return `<div class="laws"><h2>答题汇总</h2><p>共 ${ALLQ.length} 题，已答 ${done.length} 题，当前答对 ${right.length} 题，正确率 ${done.length?Math.round(right.length/done.length*100):0}%。</p>
+<table><tr><th>分类</th><th>已答</th><th>答对</th><th>错题</th></tr>${SEC.map(s=>{const all=done.filter(i=>ALLQ[i].sec===s.name),ok=all.filter(i=>right.includes(i)).length;return `<tr><td>${s.name}</td><td>${all.length}/${s.list.length}</td><td>${ok}</td><td>${all.length-ok}</td></tr>`}).join('')}</table>
+<h2>错题本（${bad.length}）</h2><p>重新答对后，题目会从这里移除。</p>${bad.map(i=>`<p><small>${ALLQ[i].at}，累计答错 ${rec[ALLQ[i].q[0]].w} 次</small> <button data-go="${ALLQ[i].at}">去复习</button></p>${qbox(i)}`).join('')||'<p>目前没有错题。</p>'}
+<div class="row"><button data-refresh>刷新汇总</button></div></div>`};
+const baseMenu=menu;menu=()=>{baseMenu();page.insertAdjacentHTML('beforeend',summary())};
+const baseClick=page.onclick;
+page.onclick=e=>{
+ const h=e.target.closest('.item>.ttl');if(h){const el=h.parentNode;return setShut(el,!el.classList.contains('shut'))}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.iq!==undefined){const [q,o,c,why]=ALLQ[d.iq].q,box=b.closest('.q');record(q,+d.o===c);
+  box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===c)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  box.lastElementChild.textContent=(+d.o===c?'答对了。':'答错了，已记入错题本。')+why;
+  const iq=b.closest('.iq');if(iq)iq.querySelector('summary').textContent=count(iq.dataset.ids.split(',').map(Number));return}
+ if(d.go){tabs.技巧();const el=[...page.querySelectorAll('.item')].find(x=>nameOf(x)===d.go);setShut(el,false);return el.scrollIntoView()}
+ if(d.refresh!==undefined)return menu();
+ if(d.clear!==undefined)rec={},keepRec(),prog={},keepProg();
+ baseClick(e);
+};
+page.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.item>.ttl')){e.preventDefault();e.target.click()}};
+const mark=(sel,on)=>sel.forEach(x=>x.setAttribute('aria-pressed',on(x)));
+const tabBtns=()=>[...$('nav').children].filter(x=>x.tagName==='BUTTON');
+// 跳到连续阅读页中的某处
+function jump(id){if(!page.querySelector('.item'))tabs.技巧();const el=$(id);if(el.classList.contains('item'))setShut(el,false);el.scrollIntoView()}
+Object.keys(tabs).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',!i);b.onclick=()=>{mark(tabBtns(),x=>x===b);if(k==='规则')jump('rulesTop');else{tabs[k]();scrollTo(0,0)}};$('nav').appendChild(b)});
+// 左侧多级目录：栏目 → 分类 → 技巧
+const tree=document.createElement('div');tree.id='tree';
+tree.innerHTML=Object.entries(skills).map(([g,o])=>`<details open><summary>${g}</summary>${Object.keys(o).map(n=>`<button data-anim="${LINK[n]}" aria-pressed="${LINK[n]===cur}">${n}</button>`).join('')}</details>`).join('');
+$('nav').insertBefore(tree,$('nav').children[1]);
+// 规则分支目录
+const rtree=document.createElement('div');rtree.id='rtree';
+rtree.innerHTML=[...new Set(RT.map(x=>x[0]))].map(g=>`<details open><summary>${g}</summary>${RT.map((x,i)=>x[0]===g?`<button data-anim="r${i}" aria-pressed="false">${x[1]}</button>`:'').join('')}</details>`).join('');
+tabBtns()[1].after(rtree);
+rtree.onclick=e=>{const b=e.target.closest('button');if(b)jump('k-'+b.dataset.anim)};
+// 点“技巧”收起或展开目录
+const skillBtn=$('nav').children[0],goSkill=skillBtn.onclick,fold=open=>{tree.hidden=!open;skillBtn.setAttribute('aria-expanded',open)};
+skillBtn.onclick=()=>{if(skillBtn.getAttribute('aria-pressed')==='true')fold(tree.hidden);else{goSkill();fold(true)}};
+fold(true);
+tree.onclick=e=>{const b=e.target.closest('button');if(b)jump('k-'+b.dataset.anim)};
+// 滚动时目录跟随当前阅读位置
+function spy(){
+ const items=[...page.querySelectorAll('.item')];if(!items.length)return;
+ const y=innerHeight*.4,inRules=$('rulesTop').getBoundingClientRect().top<y;
+ const now=items.filter(x=>x.getBoundingClientRect().top<y).pop()||items[0];
+ const all=[...tree.querySelectorAll('button'),...rtree.querySelectorAll('button')];
+ mark(all,x=>x.dataset.anim===now.dataset.k2);
+ // 左侧目录跟着滚动，让当前分支保持可见
+ const h=document.querySelector('header'),on=all.find(x=>x.dataset.anim===now.dataset.k2);
+ if(on&&innerWidth>800){const a=on.getBoundingClientRect(),c=h.getBoundingClientRect();if(a.bottom>c.bottom)h.scrollTop+=a.bottom-c.bottom+8;else if(a.top<c.top)h.scrollTop-=c.top-a.top+8}
+ mark(tabBtns(),x=>x.textContent===(inRules?'规则':'技巧'));
+}
+addEventListener('scroll',spy,{passive:true});
+const root=document.documentElement,thm=document.createElement('button');
+const setMode=light=>{root.dataset.mode=light?'light':'';thm.textContent=light?'黑底':'白底';try{localStorage.setItem('bd-mode',light?'light':'dark')}catch(e){}};
+let saved;try{saved=localStorage.getItem('bd-mode')}catch(e){}
+thm.onclick=e=>{e.stopPropagation();setMode(root.dataset.mode!=='light')};
+document.querySelector('header').appendChild(thm);setMode(saved==='light');
+// 字号调节：整页缩放，记住上次选择
+const fs=document.createElement('div');fs.id='fs';
+fs.innerHTML='<button data-z="-1" aria-label="缩小字号">A−</button><span aria-live="polite"></span><button data-z="1" aria-label="放大字号">A+</button>';
+const isM=()=>matchMedia('(max-width:800px)').matches,zk=isM()?'bd-zoom-m':'bd-zoom-d';
+const applyZ=full=>{document.querySelector('main').style.zoom=1;document.getElementById('page').style.zoom=full?1:z};
+let z=1;try{z=+localStorage.getItem(zk)||z}catch(e){}
+const setZoom=v=>{z=Math.round(Math.min(1.8,Math.max(.8,v))*10)/10;applyZ();root.style.setProperty('--z',z);fs.querySelector('span').textContent='字号 '+Math.round(z*100)+'%';try{localStorage.setItem(zk,z)}catch(e){}};
+fs.onclick=e=>{const b=e.target.closest('button');if(b)setZoom(z+.1*b.dataset.z)};
+document.querySelector('header h1').after(fs);setZoom(z);
+// 记分全屏：浏览器不允许系统全屏时，仍铺满当前窗口
+function setFull(on){
+ if(page.classList.contains('full')===on)return;
+ page.classList.toggle('full',on);applyZ(on);
+ try{const p=on?root.requestFullscreen&&root.requestFullscreen():document.fullscreenElement&&document.exitFullscreen();if(p)p.catch(()=>{})}catch(e){}
+ draw();
+}
+page.addEventListener('click',e=>{if(e.target.closest('[data-full]'))setFull(!page.classList.contains('full'))});
+addEventListener('keydown',e=>{if(e.key==='Escape')setFull(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setFull(false)});
+// 点“规则”收起或展开目录
+const ruleBtn=tabBtns()[1],goRule=ruleBtn.onclick,foldRule=open=>{rtree.hidden=!open;ruleBtn.setAttribute('aria-expanded',open)};
+ruleBtn.onclick=()=>{if(ruleBtn.getAttribute('aria-pressed')==='true')foldRule(rtree.hidden);else{goRule();foldRule(true)}};
+foldRule(true);
+// 目录一键全部展开 / 折叠，连同“技巧”“规则”两级
+const toc=document.createElement('button');toc.id='toc';
+const tocAll=()=>!tree.hidden&&!rtree.hidden&&[...document.querySelectorAll('#tree details,#rtree details')].every(d=>d.open);
+const tocLabel=()=>{toc.textContent=tocAll()?'全部折叠':'全部展开'};
+toc.onclick=()=>{const open=!tocAll(),narrow=matchMedia('(max-width:800px)').matches;
+ fold(open);foldRule(open);
+ document.querySelectorAll('#tree details,#rtree details').forEach(d=>d.open=open||narrow);tocLabel()};
+$('nav').before(toc);tocLabel();
+// 手动展开或收起后，按钮文字跟着更新
+$('nav').addEventListener('click',()=>setTimeout(tocLabel));
+$('nav').addEventListener('toggle',tocLabel,true);
+tabs.技巧();spy();requestAnimationFrame(loop);
+</script>
+<style>
+#mask{display:none}
+body{line-height:1.7}
+#mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:20;height:54px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+#mbar b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:1rem}
+#mbar button{padding:4px 11px;font-size:.875rem;white-space:nowrap}
+#mbar button[hidden]{display:none}
+#mbar [data-m-theme]{border-color:var(--court);color:var(--court)}
+h1{font-size:1.15rem;letter-spacing:0}
+header nav{flex-direction:column;gap:2px}
+header nav>button{text-align:left;padding:10px 12px}
+#tree,#rtree{margin:0 0 6px 8px;padding-left:8px}
+#tree summary,#rtree summary{display:flex;justify-content:space-between;padding:8px 6px;opacity:1}
+#tree summary::after,#rtree summary::after{content:attr(data-n);min-width:24px;text-align:center;border-radius:12px;background:var(--soft);color:var(--court);font-size:.8rem}
+#tree button,#rtree button{padding:7px 14px;text-align:left}
+#mclose~#toc{padding:7px}
+.slowbar{display:none}
+.item{border:1px solid var(--line);border-left:3px solid var(--court);border-radius:8px;background:var(--card);padding:0 12px;margin:0 0 12px}
+.item.shut{padding-bottom:0}
+.item>.ttl{top:calc(54px/var(--z,1));margin:0;padding:10px 0;font-size:1.05rem;background:var(--card);border-bottom:0}
+.item .iq{margin:0 0 12px}
+.rules h2,.laws h2{top:calc(54px/var(--z,1))}
+.item,#rulesTop,.rules section,.laws h2{scroll-margin-top:calc(62px/var(--z,1))}
+ul{padding-left:1.1em}
+@media(max-width:800px){
+main{display:block;padding:10px 12px 24px}
+header{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(82vw,330px);max-height:none;overflow:auto;overscroll-behavior:contain;border-radius:0;border-width:0 1px 0 0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 32px;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
+body.menu header{transform:none;visibility:visible}
+body.menu #mask{display:block;position:fixed;inset:0;z-index:30;background:#0009}
+#mclose{display:block;width:100%;margin:0 0 12px;border-color:var(--court);color:var(--court)}
+.item .body{padding-bottom:12px}
+.item .body>.card{border:0;background:none;padding:0}
+.item svg{max-height:34vh}
+}
+@media(min-width:801px){
+#mclose{display:none}
+body{padding-left:250px}
+body.nomenu{padding-left:0}
+body.nomenu header{display:none}
+#mbar{padding:8px 28px}
+main{display:block;max-width:1400px;margin:0 auto;padding:14px 28px 32px}
+header{position:fixed;top:0;bottom:0;left:0;width:250px;max-height:none;overflow:auto;border-radius:0;border-width:0 1px 0 0;padding:16px 10px 32px}
+header nav>button{padding:8px 10px}
+#tree button,#rtree button{padding:4px 14px}
+#tree summary,#rtree summary{padding:5px 6px}
+}
+</style>
+<script>
+(()=>{const h=document.querySelector('header'),pg=document.getElementById('page'),bar=document.createElement('div');
+bar.id='mbar';bar.innerHTML='<button data-m-menu aria-expanded="false">≡ 目录</button><b>羽毛球课堂</b><button data-m-slow hidden>慢放</button><button data-m-theme></button>';
+const mask=document.createElement('div');mask.id='mask';
+const x=document.createElement('button');x.id='mclose';x.textContent='× 关闭目录';h.prepend(x);
+document.body.prepend(bar);document.body.appendChild(mask);
+const q=s=>bar.querySelector(s),menu=v=>{document.body.classList.toggle('menu',v);q('[data-m-menu]').setAttribute('aria-expanded',v)};
+q('[data-m-menu]').onclick=()=>{if(isM())return menu(true);q('[data-m-menu]').setAttribute('aria-expanded',!document.body.classList.toggle('nomenu'))};
+if(!isM())q('[data-m-menu]').setAttribute('aria-expanded',true);mask.onclick=x.onclick=()=>menu(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+h.addEventListener('click',e=>{const b=e.target.closest('nav button');if(!b)return;
+ if(b.closest('#tree,#rtree')||!b.hasAttribute('aria-expanded'))menu(false)});
+const nav=document.getElementById('nav'),title=()=>{const tab=[...nav.children].find(b=>b.tagName==='BUTTON'&&b.getAttribute('aria-pressed')==='true');if(!tab)return;
+ const k=tab.textContent,box=k==='技巧'?'#tree':k==='规则'?'#rtree':null,on=box&&nav.querySelector(box+' button[aria-pressed="true"]');
+ const t=(on?[k,on.closest('details').querySelector('summary').textContent,on.textContent]:[k]).join(' \\ ');if(q('b').textContent!==t)q('b').textContent=t};
+new MutationObserver(title).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+const sync=()=>{title();const s=pg.querySelector('[data-slow]'),m=q('[data-m-slow]');m.hidden=!s;if(s)m.setAttribute('aria-pressed',s.getAttribute('aria-pressed'));
+ q('[data-m-theme]').textContent=document.documentElement.dataset.mode==='light'?'◑ 黑底':'◐ 白底'};
+q('[data-m-slow]').onclick=()=>{const s=pg.querySelector('[data-slow]');if(s)s.click();sync()};
+q('[data-m-theme]').onclick=()=>{[...h.children].find(b=>/^(白底|黑底)$/.test(b.textContent)).click();sync()};
+new MutationObserver(sync).observe(pg,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+document.querySelectorAll('#tree details,#rtree details').forEach(d=>d.querySelector('summary').dataset.n=d.querySelectorAll('button').length);
+sync()})();
+</script>
+</body>
+</html>
